@@ -1,4 +1,5 @@
 #include "ui_comun.h"
+#include "interfaz.h"
 
 #include <ctype.h>
 #include <ncurses.h>
@@ -54,9 +55,16 @@ void mostrar_mensaje_ui(const char *msg) {
     int alto, ancho;
     getmaxyx(stdscr, alto, ancho);
     WINDOW *w = newwin(7, ancho - 10 > 30 ? ancho - 10 : 30, (alto - 7) / 2, 5);
+    wbkgd(w, COLOR_PAIR(PAR_NORMAL));
+    wattron(w, COLOR_PAIR(PAR_BORDE));
     box(w, 0, 0);
+    wattroff(w, COLOR_PAIR(PAR_BORDE));
+    wattron(w, COLOR_PAIR(PAR_ERROR) | A_BOLD);
     mvwprintw(w, 2, 2, "%s", msg);
+    wattroff(w, COLOR_PAIR(PAR_ERROR) | A_BOLD);
+    wattron(w, COLOR_PAIR(PAR_TENUE));
     mvwprintw(w, 4, 2, "Presione una tecla para continuar...");
+    wattroff(w, COLOR_PAIR(PAR_TENUE));
     wrefresh(w);
     getch();
     delwin(w);

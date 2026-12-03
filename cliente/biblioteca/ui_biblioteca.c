@@ -1,5 +1,6 @@
 #include "ui_biblioteca.h"
 #include "ui_buscar.h"
+#include "interfaz.h"
 
 #include <ncurses.h>
 #include <stdio.h>
@@ -24,33 +25,45 @@ void pantalla_biblioteca(const CancionUI *catalogo, int total_catalogo,
         int alto, ancho;
         getmaxyx(stdscr, alto, ancho);
         erase();
+        attron(COLOR_PAIR(PAR_BORDE));
         box(stdscr, 0, 0);
+        attroff(COLOR_PAIR(PAR_BORDE));
 
         int base = filtrado ? 2 : 1;   /* foco de la primera cancion */
 
+        attron(COLOR_PAIR(PAR_TITULO) | A_BOLD);
         mvprintw(1, 2, "MusicSync - Biblioteca");
+        attroff(COLOR_PAIR(PAR_TITULO) | A_BOLD);
         if (ancho > 36) {
+            attron(COLOR_PAIR(PAR_ACENTO));
             mvprintw(1, ancho - 24, "[%.*s]", 20, filtro);
+            attroff(COLOR_PAIR(PAR_ACENTO));
         }
         if (info != NULL && ancho > 76) {
-            attron(A_BOLD);
+            attron(COLOR_PAIR(PAR_EXITO) | A_BOLD);
             mvprintw(1, 28, "%.*s", ancho - 56, info);
-            attroff(A_BOLD);
+            attroff(COLOR_PAIR(PAR_EXITO) | A_BOLD);
         }
+        attron(COLOR_PAIR(PAR_BORDE));
         mvhline(2, 1, ACS_HLINE, ancho - 2);
+        attroff(COLOR_PAIR(PAR_BORDE));
 
-        if (foco == 0) attron(A_REVERSE | A_BOLD);
+        if (foco == 0) attron(atributo_seleccion());
         mvprintw(3, 4, "%-28s", "Buscar cancion");
-        if (foco == 0) attroff(A_REVERSE | A_BOLD);
+        if (foco == 0) attroff(atributo_seleccion());
 
         if (filtrado) {
-            if (foco == 1) attron(A_REVERSE | A_BOLD);
+            if (foco == 1) attron(atributo_seleccion());
             mvprintw(4, 4, "%-28s", "Quitar filtro (ver todas)");
-            if (foco == 1) attroff(A_REVERSE | A_BOLD);
+            if (foco == 1) attroff(atributo_seleccion());
         }
 
+        attron(COLOR_PAIR(PAR_BORDE));
         mvhline(5, 1, ACS_HLINE, ancho - 2);
+        attroff(COLOR_PAIR(PAR_BORDE));
+        attron(COLOR_PAIR(PAR_ACENTO) | A_BOLD);
         mvprintw(6, 2, "Lista de canciones (%d)", total);
+        attroff(COLOR_PAIR(PAR_ACENTO) | A_BOLD);
 
         int top = 8;
         int visibles = alto - top - 3;
@@ -71,17 +84,21 @@ void pantalla_biblioteca(const CancionUI *catalogo, int total_catalogo,
             if (idx >= total) break;
             int item_foco = idx + base;
 
-            if (foco == item_foco) attron(A_REVERSE | A_BOLD);
+            if (foco == item_foco) attron(atributo_seleccion());
             mvprintw(top + i, 4, "%-*.*s  $%6.2f",
                      ancho_titulo, ancho_titulo,
                      lista[idx].titulo, lista[idx].precio);
-            if (foco == item_foco) attroff(A_REVERSE | A_BOLD);
+            if (foco == item_foco) attroff(atributo_seleccion());
         }
 
+        attron(COLOR_PAIR(PAR_BORDE));
         mvhline(alto - 2, 1, ACS_HLINE, ancho - 2);
+        attroff(COLOR_PAIR(PAR_BORDE));
+        attron(COLOR_PAIR(PAR_TENUE));
         mvprintw(alto - 1, 2, al_elegir != NULL
                  ? "Flechas arriba/abajo | ENTER: agregar al carrito | ESC salir"
                  : "Flechas arriba/abajo | ENTER seleccionar | ESC salir");
+        attroff(COLOR_PAIR(PAR_TENUE));
         refresh();
 
         int ch = getch();

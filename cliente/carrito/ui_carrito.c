@@ -123,16 +123,18 @@ static void dibujar(const ItemCarrito *items, int n, int foco, int inicio)
     attron(COLOR_PAIR(PAR_TITULO) | A_BOLD);
     centrar_texto(y0 + 1, x0, ancho, "MI CARRITO");
     attroff(COLOR_PAIR(PAR_TITULO) | A_BOLD);
-    attron(A_DIM);
+    attron(COLOR_PAIR(PAR_TENUE));
     mvprintw(y0 + 1, x0 + ancho - 9, "%2d/%-2d", n, MAX_ITEMS);
+    attroff(COLOR_PAIR(PAR_TENUE));
+    attron(COLOR_PAIR(PAR_ACENTO) | A_BOLD);
     mvprintw(y0 + 3, x0 + 2, " %-*.*s  %8s ", ancho_titulo + 8, ancho_titulo + 8, "Cancion / Artista", "Precio");
-    attroff(A_DIM);
+    attroff(COLOR_PAIR(PAR_ACENTO) | A_BOLD);
     dibujar_separador(y0 + 2, x0, ancho);
 
     if (n == 0) {
-        attron(A_DIM);
+        attron(COLOR_PAIR(PAR_TENUE));
         centrar_texto(y0 + 5, x0, ancho, "(Tu carrito esta vacio)");
-        attroff(A_DIM);
+        attroff(COLOR_PAIR(PAR_TENUE));
     }
 
     for (i = 0; i < visibles && inicio + i < n; i++) {

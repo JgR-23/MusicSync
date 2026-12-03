@@ -1,4 +1,5 @@
 #include "ui_buscar.h"
+#include "interfaz.h"
 
 #include <ncurses.h>
 #include <stdio.h>
@@ -18,10 +19,18 @@ static bool pedir_termino(CriterioBusqueda crit, char *query_out, size_t query_s
         if (largo_campo < 8) largo_campo = 8;
 
         erase();
+        attron(COLOR_PAIR(PAR_BORDE));
         box(stdscr, 0, 0);
+        attroff(COLOR_PAIR(PAR_BORDE));
+        attron(COLOR_PAIR(PAR_TITULO) | A_BOLD);
         mvprintw(1, 2, "Buscar por -> %s", nombre_criterio(crit));
+        attroff(COLOR_PAIR(PAR_TITULO) | A_BOLD);
+        attron(COLOR_PAIR(PAR_BORDE));
         mvhline(2, 1, ACS_HLINE, ancho - 2);
+        attroff(COLOR_PAIR(PAR_BORDE));
+        attron(COLOR_PAIR(PAR_ACENTO));
         mvprintw(4, 4, "Ingrese termino de busqueda:");
+        attroff(COLOR_PAIR(PAR_ACENTO));
 
         /* Campo de texto (se muestra el final si el texto es largo) */
         int len = (int)strlen(texto);
@@ -29,20 +38,26 @@ static bool pedir_termino(CriterioBusqueda crit, char *query_out, size_t query_s
         char visible[MAX_TEXTO + 2];
         snprintf(visible, sizeof(visible), "%s%s", texto + inicio, foco == 0 ? "_" : "");
 
-        attron(foco == 0 ? (A_REVERSE | A_BOLD) : A_UNDERLINE);
+        int atributo_campo = foco == 0 ? atributo_seleccion()
+                                       : (int)(COLOR_PAIR(PAR_CAMPO) | A_UNDERLINE);
+        attron(atributo_campo);
         mvprintw(6, 4, "%-*.*s", largo_campo, largo_campo, visible);
-        attroff(A_REVERSE | A_BOLD | A_UNDERLINE);
+        attroff(atributo_campo);
 
-        if (foco == 1) attron(A_REVERSE | A_BOLD);
+        if (foco == 1) attron(atributo_seleccion());
         mvprintw(9, 4, "[ Buscar ]");
-        if (foco == 1) attroff(A_REVERSE | A_BOLD);
+        if (foco == 1) attroff(atributo_seleccion());
 
-        if (foco == 2) attron(A_REVERSE | A_BOLD);
+        if (foco == 2) attron(atributo_seleccion());
         mvprintw(9, 17, "[ Cancelar ]");
-        if (foco == 2) attroff(A_REVERSE | A_BOLD);
+        if (foco == 2) attroff(atributo_seleccion());
 
+        attron(COLOR_PAIR(PAR_BORDE));
         mvhline(alto - 2, 1, ACS_HLINE, ancho - 2);
+        attroff(COLOR_PAIR(PAR_BORDE));
+        attron(COLOR_PAIR(PAR_TENUE));
         mvprintw(alto - 1, 2, "ENTER: buscar | Flechas/TAB: mover | ESC: cancelar");
+        attroff(COLOR_PAIR(PAR_TENUE));
         refresh();
 
         int ch = getch();
@@ -88,19 +103,29 @@ bool pantalla_buscar_por(const CancionUI *catalogo, int total_catalogo,
         int alto, ancho;
         getmaxyx(stdscr, alto, ancho);
         erase();
+        attron(COLOR_PAIR(PAR_BORDE));
         box(stdscr, 0, 0);
+        attroff(COLOR_PAIR(PAR_BORDE));
 
+        attron(COLOR_PAIR(PAR_TITULO) | A_BOLD);
         mvprintw(1, 2, "Buscar por");
+        attroff(COLOR_PAIR(PAR_TITULO) | A_BOLD);
+        attron(COLOR_PAIR(PAR_BORDE));
         mvhline(2, 1, ACS_HLINE, ancho - 2);
+        attroff(COLOR_PAIR(PAR_BORDE));
 
         for (int i = 0; i < num_ops; i++) {
-            if (i == sel) attron(A_REVERSE | A_BOLD);
+            if (i == sel) attron(atributo_seleccion());
             mvprintw(4 + i * 2, 4, "%-14s", opciones[i]);
-            if (i == sel) attroff(A_REVERSE | A_BOLD);
+            if (i == sel) attroff(atributo_seleccion());
         }
 
+        attron(COLOR_PAIR(PAR_BORDE));
         mvhline(alto - 2, 1, ACS_HLINE, ancho - 2);
+        attroff(COLOR_PAIR(PAR_BORDE));
+        attron(COLOR_PAIR(PAR_TENUE));
         mvprintw(alto - 1, 2, "Flechas arriba/abajo | ENTER seleccionar | ESC cancelar");
+        attroff(COLOR_PAIR(PAR_TENUE));
         refresh();
 
         int ch = getch();

@@ -5,6 +5,54 @@
 #include "interfaz.h"
 
 /* ------------------------------------------------------------------ */
+/*  Colores                                                           */
+/* ------------------------------------------------------------------ */
+
+/* Los numeros son de la paleta de 256 colores de la terminal.
+ * Para cambiar el tema solo hay que editar esta funcion. */
+static void paleta_256(void){
+    const short fondo = 234;                                /* gris casi negro */
+    const short logo[LINEAS_LOGO] = {213, 177, 141, 111, 117, 123};
+    int i;
+
+    init_pair(PAR_NORMAL,    253, fondo);   /* blanco suave   */
+    init_pair(PAR_TITULO,    213, fondo);   /* rosa           */
+    init_pair(PAR_BORDE,      98, fondo);   /* violeta        */
+    init_pair(PAR_ACENTO,    117, fondo);   /* celeste        */
+    init_pair(PAR_TENUE,     245, fondo);   /* gris           */
+    init_pair(PAR_ERROR,     210, fondo);   /* coral          */
+    init_pair(PAR_EXITO,     115, fondo);   /* verde menta    */
+    init_pair(PAR_SELECCION, 234, 177);     /* sobre lila     */
+    init_pair(PAR_AYUDA,     255, 54);      /* sobre morado   */
+    init_pair(PAR_CAMPO,     255, 237);     /* sobre gris     */
+
+    for(i = 0; i < LINEAS_LOGO; i++){
+        init_pair((short)(PAR_BANNER + i), logo[i], fondo);
+    }
+}
+
+/* Respaldo para terminales que solo tienen 8 colores */
+static void paleta_basica(void){
+    int i;
+
+    init_pair(PAR_NORMAL,    COLOR_WHITE,   COLOR_BLACK);
+    init_pair(PAR_TITULO,    COLOR_MAGENTA, COLOR_BLACK);
+    init_pair(PAR_BORDE,     COLOR_MAGENTA, COLOR_BLACK);
+    init_pair(PAR_ACENTO,    COLOR_CYAN,    COLOR_BLACK);
+    init_pair(PAR_TENUE,     COLOR_WHITE,   COLOR_BLACK);
+    init_pair(PAR_ERROR,     COLOR_RED,     COLOR_BLACK);
+    init_pair(PAR_EXITO,     COLOR_GREEN,   COLOR_BLACK);
+    init_pair(PAR_SELECCION, COLOR_BLACK,   COLOR_MAGENTA);
+    init_pair(PAR_AYUDA,     COLOR_WHITE,   COLOR_BLUE);
+    init_pair(PAR_CAMPO,     COLOR_WHITE,   COLOR_BLACK);
+
+    for(i = 0; i < LINEAS_LOGO; i++){
+        init_pair((short)(PAR_BANNER + i),
+                  i < LINEAS_LOGO / 2 ? COLOR_MAGENTA : COLOR_CYAN, COLOR_BLACK);
+    }
+}
+
+/* ------------------------------------------------------------------ */
 /*  Inicializacion                                                    */
 /* ------------------------------------------------------------------ */
 
@@ -21,12 +69,13 @@ void inicializar_interfaz(void){
     if (has_colors()) {
         start_color();
 
-        init_pair(PAR_SELECCION, COLOR_BLACK, COLOR_CYAN);
-        init_pair(PAR_TITULO,    COLOR_CYAN,  COLOR_BLACK);
-        init_pair(PAR_NORMAL,    COLOR_WHITE, COLOR_BLACK);
-        init_pair(PAR_ERROR,     COLOR_RED,   COLOR_BLACK);
-        init_pair(PAR_EXITO,     COLOR_GREEN, COLOR_BLACK);
-        init_pair(PAR_AYUDA,     COLOR_WHITE, COLOR_BLUE);
+        if (COLORS >= 256) {
+            paleta_256();
+        } else {
+            paleta_basica();
+        }
+
+        bkgd(COLOR_PAIR(PAR_NORMAL));   // Mismo fondo en toda la pantalla
     }
 }
 
@@ -57,7 +106,7 @@ void centrar_texto(int y, int x, int ancho, const char *texto){
 }
 
 void dibujar_marco(int y, int x, int alto, int ancho, const char *titulo){
-    attron(COLOR_PAIR(PAR_TITULO));
+    attron(COLOR_PAIR(PAR_BORDE));
 
     mvaddch(y, x, ACS_ULCORNER);
     mvhline(y, x + 1, ACS_HLINE, ancho - 2);
@@ -71,20 +120,20 @@ void dibujar_marco(int y, int x, int alto, int ancho, const char *titulo){
     mvaddch(y + alto - 1, x + ancho - 1, ACS_LRCORNER);
 
     if(titulo != NULL && titulo[0] != '\0'){
-        attron(A_BOLD);
+        attron(COLOR_PAIR(PAR_TITULO) | A_BOLD);
         mvprintw(y, x + 2, " %s ", titulo);
         attroff(A_BOLD);
     }
 
-    attroff(COLOR_PAIR(PAR_TITULO));
+    attroff(COLOR_PAIR(PAR_BORDE));
 }
 
 void dibujar_separador(int y, int x, int ancho){
-    attron(COLOR_PAIR(PAR_TITULO));
+    attron(COLOR_PAIR(PAR_BORDE));
     mvaddch(y, x, ACS_LTEE);
     mvhline(y, x + 1, ACS_HLINE, ancho - 2);
     mvaddch(y, x + ancho - 1, ACS_RTEE);
-    attroff(COLOR_PAIR(PAR_TITULO));
+    attroff(COLOR_PAIR(PAR_BORDE));
 }
 
 void dibujar_barra_estado(const char *texto){
@@ -160,9 +209,9 @@ void mostrar_aviso(const char *mensaje, int tipo){
     centrar_texto(y + 2, x, ancho, mensaje);
     attroff(COLOR_PAIR(tipo) | A_BOLD);
 
-    attron(A_DIM);
+    attron(COLOR_PAIR(PAR_TENUE));
     centrar_texto(y + 4, x, ancho, "ENTER o ESC para continuar");
-    attroff(A_DIM);
+    attroff(COLOR_PAIR(PAR_TENUE));
 
     refresh();
 
@@ -207,9 +256,9 @@ int confirmar(const char *pregunta){
             }
         }
 
-        attron(A_DIM);
+        attron(COLOR_PAIR(PAR_TENUE));
         centrar_texto(y + 6, x, ancho, "ENTER: elegir   ESC: cancelar");
-        attroff(A_DIM);
+        attroff(COLOR_PAIR(PAR_TENUE));
 
         refresh();
 
@@ -252,16 +301,16 @@ int pedir_texto(const char *titulo, const char *etiqueta, char *destino, int max
 
     mvprintw(y + 2, x + 3, "%s", etiqueta);
 
-    attron(A_DIM);
+    attron(COLOR_PAIR(PAR_TENUE));
     centrar_texto(y + 6, x, ancho, "ENTER: aceptar   ESC: cancelar");
-    attroff(A_DIM);
+    attroff(COLOR_PAIR(PAR_TENUE));
 
     curs_set(1);
 
     while(1){
-        attron(A_UNDERLINE | A_BOLD);
+        attron(COLOR_PAIR(PAR_CAMPO) | A_UNDERLINE | A_BOLD);
         mvprintw(y + 4, x + 3, "%-*s", campo_w, destino);
-        attroff(A_UNDERLINE | A_BOLD);
+        attroff(COLOR_PAIR(PAR_CAMPO) | A_UNDERLINE | A_BOLD);
 
         move(y + 4, x + 3 + largo);
         refresh();

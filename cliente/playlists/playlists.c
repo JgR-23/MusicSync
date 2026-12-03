@@ -200,9 +200,9 @@ static void dibujar_titulo_y_contador(int y0, int x0, int ancho, const char *tit
     centrar_texto(y0 + 1, x0, ancho, titulo);
     attroff(COLOR_PAIR(PAR_TITULO) | A_BOLD);
 
-    attron(A_DIM);
+    attron(COLOR_PAIR(PAR_TENUE));
     mvprintw(y0 + 1, x0 + ancho - 9, "%2d/%-2d", cantidad, maximo);
-    attroff(A_DIM);
+    attroff(COLOR_PAIR(PAR_TENUE));
 
     dibujar_separador(y0 + 2, x0, ancho);
 }
@@ -214,7 +214,7 @@ static void dibujar_acciones(const char *acciones[], int n, int y, int x0, int w
         int activo = (!deshabilitadas && seleccion == cantidad + k);
 
         if(deshabilitadas){
-            attron(A_DIM);
+            attron(COLOR_PAIR(PAR_TENUE));
         }
         if(activo){
             attron(atributo_seleccion());
@@ -226,7 +226,7 @@ static void dibujar_acciones(const char *acciones[], int n, int y, int x0, int w
             attroff(atributo_seleccion());
         }
         if(deshabilitadas){
-            attroff(A_DIM);
+            attroff(COLOR_PAIR(PAR_TENUE));
         }
     }
 }
@@ -251,9 +251,9 @@ static int aviso_terminal_pequena(void){
 /* -------------------------------------------------- */
 
 static void mostrar_campo(int y, int x, int vw, const char *etiqueta, const char *valor){
-    attron(COLOR_PAIR(PAR_TITULO) | A_BOLD);
+    attron(COLOR_PAIR(PAR_ACENTO) | A_BOLD);
     mvprintw(y, x + 3, "%-10s", etiqueta);
-    attroff(COLOR_PAIR(PAR_TITULO) | A_BOLD);
+    attroff(COLOR_PAIR(PAR_ACENTO) | A_BOLD);
 
     mvprintw(y, x + 14, "%.*s", vw, valor);
 }
@@ -338,14 +338,14 @@ static void dibujar_canciones(Playlist *playlist, int seleccion, int inicio, int
     dibujar_titulo_y_contador(y0, x0, ancho, modo_eliminar ? "ELIMINAR CANCION" : "CANCIONES", playlist->cantidad, MAX_CANCIONES);
 
     /* Encabezado de columnas */
-    attron(A_DIM);
+    attron(COLOR_PAIR(PAR_ACENTO) | A_BOLD);
     mvprintw(y0 + 3, x0 + 2, " %-4s%-*.*s %-*.*s %5s ", "#", tw, tw, "Titulo", aw, aw, "Artista", "Dur.");
-    attroff(A_DIM);
+    attroff(COLOR_PAIR(PAR_ACENTO) | A_BOLD);
 
     if(playlist->cantidad == 0){
-        attron(A_DIM);
+        attron(COLOR_PAIR(PAR_TENUE));
         centrar_texto(ly + 1, x0, ancho, "Vacia. Agrega canciones desde 'Mis compras'.");
-        attroff(A_DIM);
+        attroff(COLOR_PAIR(PAR_TENUE));
     }
 
     for(fila = 0; fila < visibles; fila++){
@@ -522,14 +522,14 @@ static void dibujar_pantalla(Playlist playlists[], int cantidad, int seleccion, 
     dibujar_titulo_y_contador(y0, x0, ancho, modo_eliminar ? "ELIMINAR PLAYLIST" : "MIS PLAYLISTS", cantidad, MAX_PLAYLISTS);
 
     /* Encabezado de columnas */
-    attron(A_DIM);
+    attron(COLOR_PAIR(PAR_ACENTO) | A_BOLD);
     mvprintw(y0 + 3, x0 + 2, " %-4s%-*.*s %12s ", "#", nw, nw, "Nombre", "Canciones");
-    attroff(A_DIM);
+    attroff(COLOR_PAIR(PAR_ACENTO) | A_BOLD);
 
     if(cantidad == 0){
-        attron(A_DIM);
+        attron(COLOR_PAIR(PAR_TENUE));
         centrar_texto(ly + 1, x0, ancho, "(Aun no tienes playlists)");
-        attroff(A_DIM);
+        attroff(COLOR_PAIR(PAR_TENUE));
     }
 
     for(fila = 0; fila < visibles; fila++){

@@ -17,7 +17,7 @@ static void dibujar_campo(int fila, int x, int ancho_campo,
     int util = ancho_campo - 1;
     int inicio = 0;
     int i, k = 0;
-    int atributo = activo ? atributo_seleccion() : (int)A_UNDERLINE;
+    int atributo = activo ? atributo_seleccion() : (int)(COLOR_PAIR(PAR_CAMPO) | A_UNDERLINE);
 
     if (util > 78) {
         util = 78;
@@ -68,13 +68,15 @@ int ejecutar_formulario(const char *titulo, const char *subtitulo,
 
         erase();
         dibujar_marco(y, x, alto, ancho, titulo);
-        attron(A_DIM);
+        attron(COLOR_PAIR(PAR_TENUE));
         centrar_texto(y + 1, x, ancho, subtitulo);
-        attroff(A_DIM);
+        attroff(COLOR_PAIR(PAR_TENUE));
         dibujar_separador(y + 2, x, ancho);
 
         for (i = 0; i < n; i++) {
+            attron(COLOR_PAIR(PAR_ACENTO));
             mvprintw(y + 4 + i * 2, x + 3, "%-22s", campos[i].etiqueta);
+            attroff(COLOR_PAIR(PAR_ACENTO));
             dibujar_campo(y + 4 + i * 2, x + 26, ancho_campo, &campos[i], activo == i);
         }
 

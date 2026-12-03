@@ -52,17 +52,19 @@ static int menu_core(const char *const banner[], int nb,
 
         erase();
 
-        attron(COLOR_PAIR(PAR_TITULO) | A_BOLD);
         for (i = 0; i < nb; i++) {
+            int par = i < LINEAS_LOGO ? PAR_BANNER + i : PAR_ACENTO;
+
+            attron(COLOR_PAIR(par) | A_BOLD);
             centrar_texto(y0 + i, 0, columnas, banner[i]);
+            attroff(COLOR_PAIR(par) | A_BOLD);
         }
-        attroff(COLOR_PAIR(PAR_TITULO) | A_BOLD);
 
         dibujar_marco(y, x, alto, ancho, titulo);
 
-        attron(A_DIM);
+        attron(COLOR_PAIR(PAR_TENUE));
         centrar_texto(y + 1, x, ancho, subtitulo);
-        attroff(A_DIM);
+        attroff(COLOR_PAIR(PAR_TENUE));
         dibujar_separador(y + 2, x, ancho);
 
         for (i = 0; i < visibles; i++) {

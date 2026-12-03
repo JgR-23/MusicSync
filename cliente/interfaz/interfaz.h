@@ -10,6 +10,12 @@
 #define PAR_ERROR     4
 #define PAR_EXITO     5
 #define PAR_AYUDA     6
+#define PAR_BORDE     7    /* marcos y lineas */
+#define PAR_ACENTO    8    /* encabezados y etiquetas */
+#define PAR_TENUE     9    /* textos secundarios */
+#define PAR_CAMPO     10   /* cajas donde se escribe */
+#define PAR_BANNER    11   /* 11..16: degradado del logo */
+#define LINEAS_LOGO   6
 
 void inicializar_interfaz(void);
 void finalizar_interfaz(void);
