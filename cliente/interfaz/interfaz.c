@@ -58,6 +58,7 @@ static void paleta_basica(void){
 
 void inicializar_interfaz(void){
     setlocale(LC_ALL, "");  // Soporte de acentos / UTF-8
+    setlocale(LC_NUMERIC, "C"); // Los precios siempre usan punto decimal
 
     initscr();              // Inicializar ncurses
     cbreak();               // Leer teclas sin esperar Enter
