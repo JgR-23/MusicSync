@@ -8,19 +8,27 @@
 int fecha_valida(const char *fecha)
 {
     static const int dias_mes[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
-    int anio, mes, dia, maximo, i;
+    /* '0' marca donde va un digito; lo demas debe coincidir tal cual */
+    static const char formato[] = "0000-00-00 00:00";
+    int anio, mes, dia, maximo, hora, minuto, i;
+    int largo = (int)strlen(fecha);
 
-    if (strlen(fecha) != 10) {
+    if (largo != 10 && largo != 16) {   /* sin hora o con hora */
         return 0;
     }
-    for (i = 0; i < 10; i++) {
-        if (i == 4 || i == 7) {
-            if (fecha[i] != '-') {
+    for (i = 0; i < largo; i++) {
+        if (formato[i] == '0') {
+            if (!isdigit((unsigned char)fecha[i])) {
                 return 0;
             }
-        } else if (!isdigit((unsigned char)fecha[i])) {
+        } else if (fecha[i] != formato[i]) {
             return 0;
         }
+    }
+    if (largo == 16 &&
+        (sscanf(fecha + 11, "%d:%d", &hora, &minuto) != 2 ||
+         hora > 23 || minuto > 59)) {
+        return 0;
     }
     if (sscanf(fecha, "%d-%d-%d", &anio, &mes, &dia) != 3 ||
         anio < 2000 || mes < 1 || mes > 12) {
@@ -35,7 +43,7 @@ int fecha_valida(const char *fecha)
 
 int fecha_es_futura(const char *fecha)
 {
-    char hoy[LON_FECHA];
+    char momento[LON_FECHA];
     time_t ahora = time(NULL);
     struct tm info;
 
@@ -43,8 +51,8 @@ int fecha_es_futura(const char *fecha)
         return 0;               /* sin fecha = ya esta publicada */
     }
     localtime_r(&ahora, &info);
-    strftime(hoy, sizeof(hoy), "%Y-%m-%d", &info);
+    strftime(momento, sizeof(momento), "%Y-%m-%d %H:%M", &info);
 
-    /* Las fechas AAAA-MM-DD se comparan bien como texto */
-    return strcmp(fecha, hoy) > 0;
+    /* En formato AAAA-MM-DD HH:MM se comparan bien como texto */
+    return strcmp(fecha, momento) > 0;
 }

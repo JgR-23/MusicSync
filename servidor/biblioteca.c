@@ -4,14 +4,15 @@
 #include "biblioteca.h"
 #include "respuesta.h"
 
-/* Formato: id;titulo;artista;album;genero;duracion;precio[;AAAA-MM-DD]
- * El ultimo campo es opcional: es el dia en que se lanza la cancion */
+/* Formato: id;titulo;artista;album;genero;duracion;precio[;AAAA-MM-DD HH:MM]
+ * El ultimo campo es opcional: es el momento en que se lanza la cancion,
+ * "AAAA-MM-DD HH:MM" (o solo "AAAA-MM-DD") */
 #define ARCH_CANCIONES "datos/canciones.txt"
 
 static int leer_linea(const char *linea, CancionSrv *c)
 {
     memset(c, 0, sizeof(*c));
-    return sscanf(linea, "%d;%63[^;];%63[^;];%63[^;];%63[^;];%9[^;];%lf;%10[0-9-]",
+    return sscanf(linea, "%d;%63[^;];%63[^;];%63[^;];%63[^;];%9[^;];%lf;%16[0-9: -]",
                   &c->id, c->titulo, c->artista, c->album, c->genero,
                   c->duracion, &c->precio, c->fecha) >= 7;
 }
@@ -70,7 +71,7 @@ void srv_biblioteca(Mensaje *m, const Sesion *s)
             continue;
         }
         /* La fecha de lanzamiento solo se le envia al administrador */
-        snprintf(fila, sizeof(fila), "%d;%.63s;%.63s;%.63s;%.63s;%.9s;%.2f;%.10s\n",
+        snprintf(fila, sizeof(fila), "%d;%.63s;%.63s;%.63s;%.63s;%.9s;%.2f;%.16s\n",
                  c.id, c.titulo, c.artista, c.album, c.genero,
                  c.duracion, c.precio, s->es_admin ? c.fecha : "");
         if (datos_agregar(m, fila) != 0) {

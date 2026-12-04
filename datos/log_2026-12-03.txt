@@ -1,0 +1,33 @@
+[22:31:14] Servidor listo (PID 137946). Esperando clientes... (Ctrl+C para salir)
+[22:31:31] [PID 138206] Cliente conectado (hilo atendiendolo)
+[22:31:46] [PID 138456] Cliente conectado (hilo atendiendolo)
+[22:31:56] [PID 138456] Solicita LOGIN (usuario 'jesus')
+[22:31:56] [PID 138456] Resultado OK: Bienvenido
+[22:31:56] [PID 138456] Solicita VER_SALDO (usuario 'jesus')
+[22:31:56] [PID 138456] Resultado OK: OK
+[22:32:25] [PID 138456] Solicita VER_SALDO (usuario 'jesus')
+[22:32:25] [PID 138456] Resultado OK: OK
+[22:32:25] [PID 138456] Solicita VER_BIBLIOTECA (usuario 'jesus')
+[22:32:25] [PID 138456] Resultado OK: OK
+[22:32:37] [PID 138206] Solicita LOGIN_ADMIN (sin sesion)
+[22:32:37] [PID 138206] Resultado OK: Bienvenido administrador
+[22:32:44] [PID 138206] Solicita VER_BIBLIOTECA (usuario 'admin')
+[22:32:44] [PID 138206] Resultado OK: OK
+[22:32:49] [PID 138206] Solicita ADMIN_ELIMINAR_CANCION (usuario 'admin')
+[22:32:49] [PID 138206] Resultado OK: Cancion eliminada correctamente
+[22:32:52] [PID 138206] Solicita VER_BIBLIOTECA (usuario 'admin')
+[22:32:52] [PID 138206] Resultado OK: OK
+[22:32:55] [PID 138206] Solicita ADMIN_ELIMINAR_CANCION (usuario 'admin')
+[22:32:55] [PID 138206] Resultado OK: Cancion eliminada correctamente
+[22:34:01] [PID 138206] Solicita ADMIN_AGREGAR_CANCION (usuario 'admin')
+[22:34:01] [PID 138206] Resultado OK: Cancion agregada correctamente
+[22:34:13] [PID 138206] Solicita VER_BIBLIOTECA (usuario 'admin')
+[22:34:13] [PID 138206] Resultado OK: OK
+[22:34:17] [PID 138206] Solicita ADMIN_ELIMINAR_CANCION (usuario 'admin')
+[22:34:17] [PID 138206] Resultado OK: Cancion eliminada correctamente
+[22:34:51] [PID 138206] Solicita ADMIN_AGREGAR_CANCION (usuario 'admin')
+[22:34:51] [PID 138206] Resultado OK: Cancion guardada. Se lanza el 2026-12-03 22:36
+[22:36:18] [PID 138206] Solicita VER_BIBLIOTECA (usuario 'admin')
+[22:36:18] [PID 138206] Resultado OK: OK
+[22:36:22] [PID 138206] Solicita ADMIN_ELIMINAR_CANCION (usuario 'admin')
+[22:36:22] [PID 138206] Resultado OK: Cancion eliminada correctamente

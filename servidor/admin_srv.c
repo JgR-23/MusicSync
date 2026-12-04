@@ -21,10 +21,10 @@ static int leer_cancion(const char *entrada, CancionSrv *c)
     double precio;
     int minutos, segundos;
     char extra;
-    char fecha[16] = "";
+    char fecha[24] = "";
 
     memset(c, 0, sizeof(*c));
-    if (sscanf(entrada, "%63[^;];%63[^;];%63[^;];%63[^;];%9[^;];%lf;%15s",
+    if (sscanf(entrada, "%63[^;];%63[^;];%63[^;];%63[^;];%9[^;];%lf;%23[^;]",
                c->titulo, c->artista, c->album, c->genero,
                c->duracion, &precio, fecha) < 6) {
         return 0;

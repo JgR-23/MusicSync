@@ -292,7 +292,7 @@ typedef struct {
     char   genero[64];
     char   duracion[10];
     double precio;
-    char   fecha[LON_FECHA];   /* dia de lanzamiento; vacia = ya publicada */
+    char   fecha[LON_FECHA];   /* fecha y hora de lanzamiento; vacia = ya publicada */
 } CancionAdm;
 
 /* Devuelve cuantas canciones hay, o -1 si se perdio la conexion */
@@ -319,7 +319,7 @@ static int cargar_canciones(CancionAdm *lista, int max)
         CancionAdm *c = &lista[n];
 
         memset(c, 0, sizeof(*c));
-        if (sscanf(linea, "%d;%63[^;];%63[^;];%63[^;];%63[^;];%9[^;];%lf;%10[0-9-]",
+        if (sscanf(linea, "%d;%63[^;];%63[^;];%63[^;];%63[^;];%9[^;];%lf;%16[0-9: -]",
                    &c->id, c->titulo, c->artista, c->album, c->genero,
                    c->duracion, &c->precio, c->fecha) >= 7) {
             n++;
@@ -372,7 +372,7 @@ static void ver_canciones(void)
         if (!fecha_es_futura(lista[i].fecha)) {
             continue;
         }
-        snprintf(fila, sizeof(fila), "%s  %s  ID %-4d %.40s\n",
+        snprintf(fila, sizeof(fila), "%s  %-16s  ID %-4d %.40s\n",
                  programadas++ == 0 ? "PROGRAMADAS (los usuarios aun no las ven):\n" : "",
                  lista[i].fecha, lista[i].id, lista[i].titulo);
         if (strlen(texto) + strlen(fila) + 1 < sizeof(texto)) {
@@ -398,7 +398,7 @@ static void ver_canciones(void)
 }
 
 /* Campos: 0 titulo, 1 artista, 2 album, 3 genero, 4 duracion (m:ss), 5 precio,
- *         6 fecha de lanzamiento (opcional) */
+ *         6 fecha y hora de lanzamiento (opcional) */
 static int validar_cancion(const Campo *c, char *error, size_t tam)
 {
     int minutos, segundos, i;
@@ -431,7 +431,7 @@ static int validar_cancion(const Campo *c, char *error, size_t tam)
         return 0;
     }
     if (c[6].valor[0] != '\0' && !fecha_valida(c[6].valor)) {
-        snprintf(error, tam, "Fecha invalida (AAAA-MM-DD, ej. 2026-12-24)");
+        snprintf(error, tam, "Usa AAAA-MM-DD HH:MM (ej. 2026-12-04 13:05)");
         return 0;
     }
     return 1;
@@ -468,11 +468,11 @@ static void formulario_cancion(const char *titulo, const CancionAdm *inicial, in
             {"Genero:",          c.genero,   63, 0},
             {"Duracion (m:ss):", c.duracion,  9, 0},
             {"Precio:",          precio,     10, 0},
-            {"Fecha (AAAA-MM-DD):", c.fecha, LON_FECHA - 1, 0}
+            {"Lanzamiento:",     c.fecha, LON_FECHA - 1, 0}
         };
         int r;
 
-        if (!ejecutar_formulario(titulo, "Fecha vacia = publicar ya. Album y genero opcionales",
+        if (!ejecutar_formulario(titulo, "Lanzamiento: AAAA-MM-DD HH:MM (vacio = publicar ya)",
                                  campos, 7, "Guardar", validar_cancion, 0)) {
             return;
         }

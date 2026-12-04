@@ -15,7 +15,7 @@ typedef struct {
     char   genero[64];
     char   duracion[10];
     double precio;
-    char   fecha[LON_FECHA];   /* dia de lanzamiento; vacia = ya publicada */
+    char   fecha[LON_FECHA];   /* fecha y hora de lanzamiento; vacia = ya publicada */
 } CancionSrv;
 
 int  biblioteca_buscar(int id, CancionSrv *salida);   /* 1 = encontrada */
