@@ -29,3 +29,13 @@
 2026-11-25;hugo;22;Viva la Vida;12.50
 2026-11-25;hugo;23;Billie Jean;13.00
 2026-11-25;hugo;24;Thriller;13.00
+2026-12-04;jesus;1;Bohemian Rhapsody;19.99
+2026-12-04;jesus;4;Breathe;14.00
+2026-12-04;jesus;6;In the End;11.00
+2026-12-04;jesus;8;Hotel California;15.50
+2026-12-04;jesus;21;La rana rene;5.00
+2026-12-04;jesus;9;Smells Like Teen Spirit;13.00
+2026-12-04;jesus;10;Come As You Are;12.00
+2026-12-04;jesus;19;Mr. Brightside;11.50
+2026-12-04;eli;2;Yesterday;12.50
+2026-12-04;eli;3;No Quarter;15.00

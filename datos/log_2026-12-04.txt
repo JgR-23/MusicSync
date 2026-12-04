@@ -1,0 +1,203 @@
+[13:15:37] [PID 138456] Solicita AGREGAR_AL_CARRITO (usuario 'jesus')
+[13:15:37] [PID 138456] Resultado OK: Cancion agregada al carrito
+[13:15:43] [PID 138456] Solicita AGREGAR_AL_CARRITO (usuario 'jesus')
+[13:15:43] [PID 138456] Resultado OK: Cancion agregada al carrito
+[13:15:45] [PID 138456] Solicita VER_SALDO (usuario 'jesus')
+[13:15:45] [PID 138456] Resultado OK: OK
+[13:15:46] [PID 138456] Solicita VER_CARRITO (usuario 'jesus')
+[13:15:46] [PID 138456] Resultado OK: OK
+[13:15:46] [PID 138456] Solicita VER_SALDO (usuario 'jesus')
+[13:15:46] [PID 138456] Resultado OK: OK
+[13:16:10] [PID 138456] Solicita COMPRAR (usuario 'jesus')
+[13:16:10] [PID 138456] Resultado OK: Compra realizada: 2 canciones, total $33.99. Saldo: $466.01
+[13:16:14] [PID 138456] Solicita VER_CARRITO (usuario 'jesus')
+[13:16:14] [PID 138456] Resultado OK: OK
+[13:16:14] [PID 138456] Solicita VER_SALDO (usuario 'jesus')
+[13:16:14] [PID 138456] Resultado OK: OK
+[13:16:18] [PID 138456] Solicita VER_SALDO (usuario 'jesus')
+[13:16:18] [PID 138456] Resultado OK: OK
+[13:16:21] [PID 138456] Solicita VER_SALDO (usuario 'jesus')
+[13:16:21] [PID 138456] Resultado OK: OK
+[13:16:21] [PID 138456] Solicita VER_BIBLIOTECA (usuario 'jesus')
+[13:16:21] [PID 138456] Resultado OK: OK
+[13:16:24] [PID 138456] Solicita AGREGAR_AL_CARRITO (usuario 'jesus')
+[13:16:24] [PID 138456] Resultado OK: Cancion agregada al carrito
+[13:16:26] [PID 138456] Solicita AGREGAR_AL_CARRITO (usuario 'jesus')
+[13:16:26] [PID 138456] Resultado OK: Cancion agregada al carrito
+[13:16:28] [PID 138456] Solicita VER_SALDO (usuario 'jesus')
+[13:16:28] [PID 138456] Resultado OK: OK
+[13:16:30] [PID 138456] Solicita VER_CARRITO (usuario 'jesus')
+[13:16:30] [PID 138456] Resultado OK: OK
+[13:16:30] [PID 138456] Solicita VER_SALDO (usuario 'jesus')
+[13:16:30] [PID 138456] Resultado OK: OK
+[13:16:38] [PID 138456] Solicita COMPRAR (usuario 'jesus')
+[13:16:39] [PID 138456] Resultado OK: Compra realizada: 2 canciones, total $26.50. Saldo: $439.51
+[13:16:44] [PID 138456] Solicita VER_CARRITO (usuario 'jesus')
+[13:16:44] [PID 138456] Resultado OK: OK
+[13:16:44] [PID 138456] Solicita VER_SALDO (usuario 'jesus')
+[13:16:44] [PID 138456] Resultado OK: OK
+[13:20:12] Servidor listo (PID 163220). Esperando clientes... (Ctrl+C para salir)
+[13:20:26] [PID 163643] Cliente conectado (hilo atendiendolo)
+[13:20:35] [PID 163893] Cliente conectado (hilo atendiendolo)
+[13:20:43] [PID 163893] Solicita LOGIN_ADMIN (sin sesion)
+[13:20:43] [PID 163893] Resultado OK: Bienvenido administrador
+[13:20:55] [PID 163643] Solicita LOGIN (usuario 'jesus')
+[13:20:55] [PID 163643] Resultado OK: Bienvenido
+[13:20:55] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:20:55] [PID 163643] Resultado OK: OK
+[13:20:57] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:20:57] [PID 163643] Resultado OK: OK
+[13:20:57] [PID 163643] Solicita VER_BIBLIOTECA (usuario 'jesus')
+[13:20:57] [PID 163643] Resultado OK: OK
+[13:20:59] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:20:59] [PID 163643] Resultado OK: OK
+[13:21:01] [PID 163643] Solicita VER_COMPRAS (usuario 'jesus')
+[13:21:01] [PID 163643] Resultado OK: OK
+[13:21:06] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:21:06] [PID 163643] Resultado OK: OK
+[13:21:08] [PID 163643] Solicita VER_PLAYLISTS (usuario 'jesus')
+[13:21:08] [PID 163643] Resultado OK: OK
+[13:21:13] [PID 163643] Solicita CREAR_PLAYLIST (usuario 'jesus')
+[13:21:13] [PID 163643] Resultado OK: Playlist creada
+[13:21:15] [PID 163643] Solicita VER_PLAYLISTS (usuario 'jesus')
+[13:21:15] [PID 163643] Resultado OK: OK
+[13:21:17] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:21:17] [PID 163643] Resultado OK: OK
+[13:21:19] [PID 163643] Solicita VER_COMPRAS (usuario 'jesus')
+[13:21:19] [PID 163643] Resultado OK: OK
+[13:21:21] [PID 163643] Solicita VER_PLAYLISTS (usuario 'jesus')
+[13:21:21] [PID 163643] Resultado OK: OK
+[13:21:23] [PID 163643] Solicita AGREGAR_A_PLAYLIST (usuario 'jesus')
+[13:21:23] [PID 163643] Resultado OK: Cancion agregada a la playlist
+[13:21:24] [PID 163643] Solicita VER_COMPRAS (usuario 'jesus')
+[13:21:24] [PID 163643] Resultado OK: OK
+[13:21:27] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:21:27] [PID 163643] Resultado OK: OK
+[13:21:28] [PID 163643] Solicita VER_PLAYLISTS (usuario 'jesus')
+[13:21:28] [PID 163643] Resultado OK: OK
+[13:21:29] [PID 163643] Solicita VER_CANCIONES_PLAYLIST (usuario 'jesus')
+[13:21:29] [PID 163643] Resultado OK: OK
+[13:23:02] [PID 163893] Solicita ADMIN_AGREGAR_CANCION (usuario 'admin')
+[13:23:02] [PID 163893] Resultado OK: Cancion guardada. Se lanza el 2026-12-04 13:24
+[13:23:09] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:23:09] [PID 163643] Resultado OK: OK
+[13:23:11] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:23:11] [PID 163643] Resultado OK: OK
+[13:23:11] [PID 163643] Solicita VER_BIBLIOTECA (usuario 'jesus')
+[13:23:11] [PID 163643] Resultado OK: OK
+[13:24:15] [PID 163643] Solicita AGREGAR_AL_CARRITO (usuario 'jesus')
+[13:24:15] [PID 163643] Resultado OK: Cancion agregada al carrito
+[13:24:17] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:24:17] [PID 163643] Resultado OK: OK
+[13:24:18] [PID 163643] Solicita VER_CARRITO (usuario 'jesus')
+[13:24:18] [PID 163643] Resultado OK: OK
+[13:24:18] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:24:18] [PID 163643] Resultado OK: OK
+[13:24:32] [PID 163643] Solicita COMPRAR (usuario 'jesus')
+[13:24:32] [PID 163643] Resultado OK: Compra realizada: 1 cancion, total $5.00. Saldo: $434.51
+[13:24:37] [PID 163643] Solicita VER_CARRITO (usuario 'jesus')
+[13:24:37] [PID 163643] Resultado OK: OK
+[13:24:37] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:24:37] [PID 163643] Resultado OK: OK
+[13:24:40] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:24:40] [PID 163643] Resultado OK: OK
+[13:24:45] [PID 163643] Solicita VER_PERFIL (usuario 'jesus')
+[13:24:45] [PID 163643] Resultado OK: OK
+[13:33:28] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:33:28] [PID 163643] Resultado OK: OK
+[13:33:38] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:33:38] [PID 163643] Resultado OK: OK
+[13:33:38] [PID 163643] Solicita VER_BIBLIOTECA (usuario 'jesus')
+[13:33:38] [PID 163643] Resultado OK: OK
+[13:33:41] [PID 163643] Solicita AGREGAR_AL_CARRITO (usuario 'jesus')
+[13:33:41] [PID 163643] Resultado ERROR: Ya compraste esta cancion (mira 'Mis compras')
+[13:33:45] [PID 163643] Solicita AGREGAR_AL_CARRITO (usuario 'jesus')
+[13:33:45] [PID 163643] Resultado OK: Cancion agregada al carrito
+[13:33:47] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:33:47] [PID 163643] Resultado OK: OK
+[13:33:48] [PID 163643] Solicita VER_CARRITO (usuario 'jesus')
+[13:33:48] [PID 163643] Resultado OK: OK
+[13:33:48] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:33:48] [PID 163643] Resultado OK: OK
+[13:42:20] [PID 163643] Solicita COMPRAR (usuario 'jesus')
+[13:42:20] [PID 163643] Resultado OK: Compra realizada: 1 cancion, total $13.00. Saldo: $421.51
+[13:42:21] [PID 163643] Solicita VER_CARRITO (usuario 'jesus')
+[13:42:21] [PID 163643] Resultado OK: OK
+[13:42:21] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:42:21] [PID 163643] Resultado OK: OK
+[13:42:21] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:42:21] [PID 163643] Resultado OK: OK
+[13:42:23] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:42:23] [PID 163643] Resultado OK: OK
+[13:42:23] [PID 163643] Solicita VER_BIBLIOTECA (usuario 'jesus')
+[13:42:23] [PID 163643] Resultado OK: OK
+[13:42:27] [PID 163643] Solicita AGREGAR_AL_CARRITO (usuario 'jesus')
+[13:42:27] [PID 163643] Resultado ERROR: Ya compraste esta cancion (mira 'Mis compras')
+[13:42:28] [PID 163643] Solicita AGREGAR_AL_CARRITO (usuario 'jesus')
+[13:42:28] [PID 163643] Resultado OK: Cancion agregada al carrito
+[13:42:30] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:42:30] [PID 163643] Resultado OK: OK
+[13:42:35] [PID 163643] Solicita VER_CARRITO (usuario 'jesus')
+[13:42:35] [PID 163643] Resultado OK: OK
+[13:42:35] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:42:35] [PID 163643] Resultado OK: OK
+[13:42:41] [PID 163643] Solicita COMPRAR (usuario 'jesus')
+[13:42:41] [PID 163643] Resultado OK: Compra realizada: 1 cancion, total $12.00. Saldo: $409.51
+[13:42:44] [PID 163643] Solicita VER_CARRITO (usuario 'jesus')
+[13:42:44] [PID 163643] Resultado OK: OK
+[13:42:44] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:42:44] [PID 163643] Resultado OK: OK
+[13:42:45] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:42:45] [PID 163643] Resultado OK: OK
+[13:42:48] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:42:48] [PID 163643] Resultado OK: OK
+[13:42:48] [PID 163643] Solicita VER_BIBLIOTECA (usuario 'jesus')
+[13:42:48] [PID 163643] Resultado OK: OK
+[13:43:04] [PID 163643] Solicita AGREGAR_AL_CARRITO (usuario 'jesus')
+[13:43:04] [PID 163643] Resultado ERROR: Ya compraste esta cancion (mira 'Mis compras')
+[13:43:09] [PID 163643] Solicita AGREGAR_AL_CARRITO (usuario 'jesus')
+[13:43:09] [PID 163643] Resultado OK: Cancion agregada al carrito
+[13:43:12] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:43:12] [PID 163643] Resultado OK: OK
+[13:43:13] [PID 163643] Solicita VER_CARRITO (usuario 'jesus')
+[13:43:13] [PID 163643] Resultado OK: OK
+[13:43:13] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:43:13] [PID 163643] Resultado OK: OK
+[13:43:19] [PID 163643] Solicita COMPRAR (usuario 'jesus')
+[13:43:19] [PID 163643] Resultado OK: Compra realizada: 1 cancion, total $11.50. Saldo: $398.01
+[13:44:04] [PID 163643] Solicita VER_CARRITO (usuario 'jesus')
+[13:44:04] [PID 163643] Resultado OK: OK
+[13:44:04] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:44:04] [PID 163643] Resultado OK: OK
+[13:44:04] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:44:04] [PID 163643] Resultado OK: OK
+[13:44:05] [PID 163643] Solicita VER_SALDO (usuario 'jesus')
+[13:44:05] [PID 163643] Resultado OK: OK
+[13:49:02] [PID 163643] Solicita CERRAR_SESION (usuario 'jesus')
+[13:49:02] [PID 163643] Resultado OK: Sesion cerrada
+[13:49:22] [PID 163643] Solicita REGISTRO (usuario 'eli')
+[13:49:22] [PID 163643] Resultado OK: Cuenta creada correctamente
+[13:49:31] [PID 163643] Solicita LOGIN (usuario 'eli')
+[13:49:31] [PID 163643] Resultado OK: Bienvenido
+[13:49:31] [PID 163643] Solicita VER_SALDO (usuario 'eli')
+[13:49:31] [PID 163643] Resultado OK: OK
+[13:49:33] [PID 163643] Solicita VER_SALDO (usuario 'eli')
+[13:49:33] [PID 163643] Resultado OK: OK
+[13:49:33] [PID 163643] Solicita VER_BIBLIOTECA (usuario 'eli')
+[13:49:33] [PID 163643] Resultado OK: OK
+[13:49:44] [PID 163643] Solicita AGREGAR_AL_CARRITO (usuario 'eli')
+[13:49:44] [PID 163643] Resultado OK: Cancion agregada al carrito
+[13:49:47] [PID 163643] Solicita AGREGAR_AL_CARRITO (usuario 'eli')
+[13:49:47] [PID 163643] Resultado OK: Cancion agregada al carrito
+[13:49:50] [PID 163643] Solicita VER_SALDO (usuario 'eli')
+[13:49:50] [PID 163643] Resultado OK: OK
+[13:49:52] [PID 163643] Solicita VER_CARRITO (usuario 'eli')
+[13:49:52] [PID 163643] Resultado OK: OK
+[13:49:52] [PID 163643] Solicita VER_SALDO (usuario 'eli')
+[13:49:52] [PID 163643] Resultado OK: OK
+[13:50:19] [PID 163643] Solicita COMPRAR (usuario 'eli')
+[13:50:19] [PID 163643] Resultado OK: Compra realizada: 2 canciones, total $27.50. Saldo: $472.50
+[13:50:22] [PID 163643] Solicita VER_CARRITO (usuario 'eli')
+[13:50:22] [PID 163643] Resultado OK: OK
+[13:50:22] [PID 163643] Solicita VER_SALDO (usuario 'eli')
+[13:50:22] [PID 163643] Resultado OK: OK
