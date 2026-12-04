@@ -1,14 +1,17 @@
 #include <string.h>
+#include <time.h>
 
 #include "interfaz.h"
 #include "menus.h"
 
 static int menu_core(const char *const banner[], int nb,
                      const char *titulo, const char *subtitulo,
-                     const char *const opciones[], int n, int inicial)
+                     const char *const opciones[], int n, int inicial,
+                     EstadoMenu *estado)
 {
     int seleccion = (inicial >= 0 && inicial < n) ? inicial : 0;
-    int inicio = 0;
+    int inicio = estado != NULL ? estado->inicio : 0;
+    time_t abierto = time(NULL);
 
     for (;;) {
         int filas, columnas, visibles, max_visibles, alto, ancho, total;
@@ -43,6 +46,12 @@ static int menu_core(const char *const banner[], int nb,
         x = (columnas - ancho) / 2;
         ancho_texto = ancho - 8;
 
+        if (inicio > n - visibles) {     /* la lista pudo hacerse mas corta */
+            inicio = n - visibles;
+        }
+        if (inicio < 0) {
+            inicio = 0;
+        }
         if (seleccion < inicio) {
             inicio = seleccion;
         }
@@ -88,16 +97,24 @@ static int menu_core(const char *const banner[], int nb,
         dibujar_barra_estado("Flechas: mover   ENTER: elegir   ESC: salir");
         refresh();
 
-        tecla = getch();
+        tecla = estado != NULL ? leer_tecla() : getch();
 
         if (tecla == KEY_UP) {
             seleccion = (seleccion - 1 + n) % n;
         } else if (tecla == KEY_DOWN) {
             seleccion = (seleccion + 1) % n;
-        } else if (tecla == '\n' || tecla == '\r' || tecla == KEY_ENTER) {
+        }
+        if (estado != NULL) {
+            estado->marcada = seleccion;
+            estado->inicio = inicio;
+        }
+
+        if (tecla == '\n' || tecla == '\r' || tecla == KEY_ENTER) {
             return seleccion;
         } else if (tecla == 27) {
             return -1;
+        } else if (estado != NULL && time(NULL) - abierto >= SEGUNDOS_RECARGA) {
+            return MENU_RECARGAR;
         }
     }
 }
@@ -105,13 +122,19 @@ static int menu_core(const char *const banner[], int nb,
 int menu_opciones(const char *titulo, const char *subtitulo,
                   const char *const opciones[], int n)
 {
-    return menu_core(NULL, 0, titulo, subtitulo, opciones, n, 0);
+    return menu_core(NULL, 0, titulo, subtitulo, opciones, n, 0, NULL);
 }
 
 int menu_opciones_desde(const char *titulo, const char *subtitulo,
                         const char *const opciones[], int n, int inicial)
 {
-    return menu_core(NULL, 0, titulo, subtitulo, opciones, n, inicial);
+    return menu_core(NULL, 0, titulo, subtitulo, opciones, n, inicial, NULL);
+}
+
+int menu_opciones_auto(const char *titulo, const char *subtitulo,
+                       const char *const opciones[], int n, EstadoMenu *estado)
+{
+    return menu_core(NULL, 0, titulo, subtitulo, opciones, n, estado->marcada, estado);
 }
 
 int pantalla_inicio(void)
@@ -132,5 +155,5 @@ int pantalla_inicio(void)
         "Salir del sistema"
     };
 
-    return menu_core(banner, 8, "Bienvenido", "Elige una opcion", opciones, 3, 0);
+    return menu_core(banner, 8, "Bienvenido", "Elige una opcion", opciones, 3, 0, NULL);
 }

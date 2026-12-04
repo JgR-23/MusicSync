@@ -13,6 +13,7 @@ extern Mensaje *com_msg;
 int         com_conectar(void);            /* COM_OK / COM_SIN_SERVIDOR / COM_RECHAZADO */
 void        com_desconectar(void);
 void        com_preparar(int accion);      /* limpia el mensaje y fija la accion */
+void        com_automatico(int si);        /* 1 = lo que sigue es una recarga automatica */
 int         com_transaccion(void);         /* envia y espera: RESP_OK, RESP_ERROR o -1 (conexion perdida) */
 int         com_perdida(void);             /* 1 si se perdio la conexion */
 const char *com_error(void);

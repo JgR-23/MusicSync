@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 
 #include "comunicacion.h"
 #include "interfaz.h"
@@ -90,6 +91,49 @@ static int accion_simple(int accion, int arg)
     }
     mostrar_aviso(com_msg->mensaje, r == RESP_OK ? PAR_EXITO : PAR_ERROR);
     return r;
+}
+
+/* Vuelve a leer el carrito sin mover el cursor de lo que tenia marcado.
+ * Devuelve la nueva cantidad o -1 si se perdio la conexion */
+static int recargar_carrito(ItemCarrito *items, int n, int *foco)
+{
+    int id = *foco < n ? items[*foco].id : -1;
+    int boton = *foco - n;          /* >= 0 si estaba sobre un boton */
+    int nuevo, i;
+
+    com_automatico(1);
+    nuevo = cargar_carrito(items, MAX_ITEMS);
+    com_automatico(0);
+    if (nuevo < 0) {
+        return -1;
+    }
+    if (boton >= 0) {
+        *foco = nuevo + boton;
+    } else {
+        for (i = 0; i < nuevo; i++) {
+            if (items[i].id == id) {
+                *foco = i;
+                break;
+            }
+        }
+    }
+    return nuevo;
+}
+
+/* 1 si las dos lecturas del carrito tienen las mismas canciones y precios */
+static int mismo_carrito(const ItemCarrito *a, int na, const ItemCarrito *b, int nb)
+{
+    int i;
+
+    if (na != nb) {
+        return 0;
+    }
+    for (i = 0; i < na; i++) {
+        if (a[i].id != b[i].id || a[i].precio != b[i].precio) {
+            return 0;
+        }
+    }
+    return 1;
 }
 
 static void dibujar(const ItemCarrito *items, int n, int foco, int inicio)
@@ -188,15 +232,25 @@ void mostrar_carrito(void)
 {
     ItemCarrito items[MAX_ITEMS];
     int n, foco = 0, inicio = 0;
+    time_t ultima_recarga;
 
     n = cargar_carrito(items, MAX_ITEMS);
     if (n < 0) {
         return;
     }
+    ultima_recarga = time(NULL);
 
     for (;;) {
         int filas, columnas, visibles, total_focos, tecla;
         char pregunta[200];
+
+        if (time(NULL) - ultima_recarga >= SEGUNDOS_RECARGA) {
+            n = recargar_carrito(items, n, &foco);
+            if (n < 0) {
+                return;
+            }
+            ultima_recarga = time(NULL);
+        }
 
         getmaxyx(stdscr, filas, columnas);
         (void)columnas;
@@ -225,7 +279,7 @@ void mostrar_carrito(void)
         }
 
         dibujar(items, n, foco, inicio);
-        tecla = getch();
+        tecla = leer_tecla();
 
         if (tecla == KEY_UP) {
             foco = (foco - 1 + total_focos) % total_focos;
@@ -252,8 +306,22 @@ void mostrar_carrito(void)
                     snprintf(pregunta, sizeof(pregunta), "Comprar %d %s por $%.2f?",
                              n, n == 1 ? "cancion" : "canciones", total_carrito(items, n));
                     if (confirmar(pregunta)) {
-                        int resultado = accion_simple(ACC_COMPRAR, 0);
+                        ItemCarrito actual[MAX_ITEMS];
+                        int n_actual = cargar_carrito(actual, MAX_ITEMS);
+                        int resultado;
 
+                        if (n_actual < 0) {
+                            return;
+                        }
+                        /* Otra terminal pudo cambiarlo mientras se preguntaba */
+                        if (!mismo_carrito(items, n, actual, n_actual)) {
+                            memcpy(items, actual, (size_t)n_actual * sizeof(actual[0]));
+                            n = n_actual;
+                            foco = n;
+                            mostrar_aviso("El carrito cambio en otra terminal. Revisalo.", PAR_ERROR);
+                            continue;
+                        }
+                        resultado = accion_simple(ACC_COMPRAR, 0);
                         if (resultado < 0) {
                             return;
                         }

@@ -17,6 +17,7 @@ static Conexion *conexion = NULL;
 static int sem_general = -1;
 static int sem_privado = -1;
 static int perdida = 0;
+static int automatico = 0;
 static char ultimo_error[LON_MENSAJE] = "";
 
 static int servidor_vivo(void)
@@ -109,6 +110,12 @@ void com_preparar(int accion)
 {
     memset(com_msg, 0, sizeof(*com_msg));
     com_msg->accion = accion;
+    com_msg->automatica = automatico;
+}
+
+void com_automatico(int si)
+{
+    automatico = si;
 }
 
 int com_transaccion(void)

@@ -6,7 +6,6 @@
 
 #define TECLA_ESC 27
 #define MAX_CANCIONES 200       /* igual que MAX_BIBLIOTECA del servidor */
-#define SEGUNDOS_RECARGA 5      /* cada cuanto se actualiza la biblioteca */
 #define MAX_TEXTO 64
 
 typedef enum {

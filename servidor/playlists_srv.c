@@ -299,11 +299,14 @@ void srv_quitar_de_pl(Mensaje *m, const Sesion *s)
         resp_error(m, "Playlist no encontrada");
         return;
     }
-    if (m->arg < 0 || m->arg >= pl[idx].n) {
-        resp_error(m, "Posicion de cancion invalida");
+    /* m->arg = id de la cancion (no su posicion, que pudo cambiar en otra terminal) */
+    for (i = 0; i < pl[idx].n && pl[idx].ids[i] != m->arg; i++) {
+    }
+    if (i >= pl[idx].n) {
+        resp_error(m, "Esa cancion ya no esta en la playlist");
         return;
     }
-    for (i = m->arg; i < pl[idx].n - 1; i++) {
+    for (; i < pl[idx].n - 1; i++) {
         pl[idx].ids[i] = pl[idx].ids[i + 1];
     }
     pl[idx].n--;

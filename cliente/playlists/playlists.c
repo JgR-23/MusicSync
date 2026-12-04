@@ -1,6 +1,7 @@
 #include <ncurses.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 
 #include "playlists.h"
 #include "../interfaz/interfaz.h"
@@ -15,6 +16,7 @@
 #define MIN_COLUMNAS 50
 
 typedef struct{
+    int id;
     char nombre[80];
     char artista[80];
     char album[80];
@@ -68,7 +70,8 @@ static int cargar_playlists(Playlist playlists[], int *cantidad){
     return 0;
 }
 
-/* Pide al servidor las canciones de una playlist */
+/* Pide al servidor las canciones de una playlist.
+ * 0 = ok, 1 = el servidor no la encontro (ya no existe), -1 = conexion perdida */
 static int cargar_canciones(Playlist *playlist){
     char *linea;
     char *guardar = NULL;
@@ -85,7 +88,7 @@ static int cargar_canciones(Playlist *playlist){
     }
     if(r != RESP_OK){
         mostrar_aviso(com_msg->mensaje, PAR_ERROR);
-        return 0;
+        return 1;
     }
 
     for(linea = strtok_r(com_msg->datos, "\n", &guardar);
@@ -94,8 +97,8 @@ static int cargar_canciones(Playlist *playlist){
 
         Cancion *c = &playlist->canciones[n];
 
-        if(sscanf(linea, "%*d;%79[^;];%79[^;];%79[^;];%39[^;];%9[^;]",
-                  c->nombre, c->artista, c->album, c->genero, c->duracion) == 5){
+        if(sscanf(linea, "%d;%79[^;];%79[^;];%79[^;];%39[^;];%9[^;]",
+                  &c->id, c->nombre, c->artista, c->album, c->genero, c->duracion) == 6){
             n++;
         }
     }
@@ -139,7 +142,7 @@ static int quitar_cancion(Playlist *playlist, int indice){
 
     com_preparar(ACC_QUITAR_DE_PL);
     copiar_cadena(com_msg->texto, sizeof(com_msg->texto), playlist->nombre);
-    com_msg->arg = indice;
+    com_msg->arg = playlist->canciones[indice].id;
     r = com_transaccion();
     if(r < 0){
         return -1;
@@ -147,6 +150,68 @@ static int quitar_cancion(Playlist *playlist, int indice){
 
     mostrar_aviso(com_msg->mensaje, r == RESP_OK ? PAR_EXITO : PAR_ERROR);
     return cargar_canciones(playlist);
+}
+
+/* -------------------------------------------------- */
+/* Actualizacion automatica                           */
+/* -------------------------------------------------- */
+
+/* Vuelve a leer la lista; el cursor sigue en la misma playlist o boton */
+static int recargar_playlists(Playlist playlists[], int *cantidad, int *seleccion){
+    char marcada[MAX_NOMBRE] = "";
+    int boton = *seleccion - *cantidad;     /* >= 0 si estaba sobre un boton */
+    int r, i;
+
+    if(*seleccion < *cantidad){
+        copiar_cadena(marcada, sizeof(marcada), playlists[*seleccion].nombre);
+    }
+
+    com_automatico(1);
+    r = cargar_playlists(playlists, cantidad);
+    com_automatico(0);
+    if(r < 0){
+        return -1;
+    }
+
+    if(boton >= 0){
+        *seleccion = *cantidad + boton;
+    }
+    else{
+        for(i = 0; i < *cantidad; i++){
+            if(strcmp(playlists[i].nombre, marcada) == 0){
+                *seleccion = i;
+                break;
+            }
+        }
+    }
+    return 0;
+}
+
+/* Igual para las canciones de una playlist. Devuelve lo mismo que cargar_canciones */
+static int recargar_canciones(Playlist *playlist, int *seleccion){
+    int boton = *seleccion - playlist->cantidad;
+    int id = boton < 0 ? playlist->canciones[*seleccion].id : -1;
+    int r, i;
+
+    com_automatico(1);
+    r = cargar_canciones(playlist);
+    com_automatico(0);
+    if(r != 0){
+        return r;
+    }
+
+    if(boton >= 0){
+        *seleccion = playlist->cantidad + boton;
+    }
+    else{
+        for(i = 0; i < playlist->cantidad; i++){
+            if(playlist->canciones[i].id == id){
+                *seleccion = i;
+                break;
+            }
+        }
+    }
+    return 0;
 }
 
 /* -------------------------------------------------- */
@@ -380,12 +445,21 @@ static void mostrar_detalle(Playlist *playlist){
     int total, visibles, tecla;
     int filas, columnas;
     char pregunta[120];
+    time_t ultima_recarga;
 
-    if(cargar_canciones(playlist) < 0){
+    if(cargar_canciones(playlist) != 0){
         return;
     }
+    ultima_recarga = time(NULL);
 
     while(1){
+
+        if(time(NULL) - ultima_recarga >= SEGUNDOS_RECARGA){
+            if(recargar_canciones(playlist, &seleccion) != 0){
+                return;
+            }
+            ultima_recarga = time(NULL);
+        }
 
         getmaxyx(stdscr, filas, columnas);
 
@@ -417,7 +491,7 @@ static void mostrar_detalle(Playlist *playlist){
         dibujar_canciones(playlist, seleccion, inicio, modo_eliminar, filas, columnas);
         refresh();
 
-        tecla = getch();
+        tecla = leer_tecla();
 
         switch(tecla){
 
@@ -438,7 +512,7 @@ static void mostrar_detalle(Playlist *playlist){
                     snprintf(pregunta, sizeof(pregunta), "Eliminar \"%s\"?", playlist->canciones[seleccion].nombre);
 
                     if(confirmar(pregunta)){
-                        if(quitar_cancion(playlist, seleccion) < 0){
+                        if(quitar_cancion(playlist, seleccion) != 0){
                             return;
                         }
 
@@ -449,6 +523,7 @@ static void mostrar_detalle(Playlist *playlist){
 
                 else if(seleccion < playlist->cantidad){
                     mostrar_informacion_cancion(&playlist->canciones[seleccion]);
+                    ultima_recarga = 0;    /* actualizar al volver */
                 }
 
                 else if(seleccion == playlist->cantidad){
@@ -577,11 +652,21 @@ void mostrar_playlists(void){
     char nombre[MAX_NOMBRE];
     char pregunta[MAX_NOMBRE + 20];
 
+    time_t ultima_recarga;
+
     if(cargar_playlists(playlists, &cantidad) < 0){
         return;
     }
+    ultima_recarga = time(NULL);
 
     while(1){
+
+        if(time(NULL) - ultima_recarga >= SEGUNDOS_RECARGA){
+            if(recargar_playlists(playlists, &cantidad, &seleccion) < 0){
+                return;
+            }
+            ultima_recarga = time(NULL);
+        }
 
         getmaxyx(stdscr, filas, columnas);
 
@@ -613,7 +698,7 @@ void mostrar_playlists(void){
         dibujar_pantalla(playlists, cantidad, seleccion, inicio, modo_eliminar, filas, columnas);
         refresh();
 
-        tecla = getch();
+        tecla = leer_tecla();
 
         switch(tecla){
 
@@ -646,6 +731,7 @@ void mostrar_playlists(void){
 
                 else if(seleccion < cantidad){
                     mostrar_detalle(&playlists[seleccion]);
+                    ultima_recarga = 0;    /* actualizar al volver */
                 }
 
                 else if(seleccion == cantidad){

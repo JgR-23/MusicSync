@@ -88,6 +88,15 @@ void finalizar_interfaz(void){
 /*  Utilidades de dibujo                                              */
 /* ------------------------------------------------------------------ */
 
+int leer_tecla(void){
+    int tecla;
+
+    timeout(500);          /* espera una tecla maximo medio segundo */
+    tecla = getch();
+    timeout(-1);           /* los avisos y formularios siguen esperando */
+    return tecla;
+}
+
 int atributo_seleccion(void){
     if(has_colors()){
         return COLOR_PAIR(PAR_SELECCION) | A_BOLD;

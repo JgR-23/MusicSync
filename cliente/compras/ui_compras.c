@@ -49,16 +49,13 @@ static int cargar_compras(Compra *lista, int max)
     return n;
 }
 
-/* Deja elegir una playlist del cliente.
- * 1 = elegida (nombre en "nombre"), 0 = cancelo o no tiene playlists, -1 = conexion perdida */
-static int elegir_playlist(char *nombre, size_t tam)
+/* Nombres de las playlists del cliente. Devuelve cuantas hay o -1 (conexion perdida) */
+static int leer_nombres_playlists(char nombres[][LON_NOMBRE])
 {
-    char nombres[MAX_PLAYLISTS_USR][LON_NOMBRE];
-    const char *punteros[MAX_PLAYLISTS_USR];
     char *guardar = NULL;
     char *linea;
     int n = 0;
-    int r, elegida;
+    int r;
 
     com_preparar(ACC_VER_PLAYLISTS);
     r = com_transaccion();
@@ -79,39 +76,72 @@ static int elegir_playlist(char *nombre, size_t tam)
             *fin = '\0';
         }
         copiar_cadena(nombres[n], LON_NOMBRE, linea);
-        punteros[n] = nombres[n];
         n++;
     }
-    if (n == 0) {
-        mostrar_aviso("No tienes playlists. Crea una primero.", PAR_ERROR);
-        return 0;
-    }
+    return n;
+}
 
-    elegida = menu_opciones("Agregar a playlist", "Elige la playlist", punteros, n);
-    if (elegida < 0) {
-        return 0;
+/* Deja elegir una playlist del cliente.
+ * 1 = elegida (nombre en "nombre"), 0 = cancelo o no tiene playlists, -1 = conexion perdida */
+static int elegir_playlist(char *nombre, size_t tam)
+{
+    char nombres[MAX_PLAYLISTS_USR][LON_NOMBRE];
+    char marcada[LON_NOMBRE] = "";
+    const char *punteros[MAX_PLAYLISTS_USR];
+    EstadoMenu estado = {0, 0};
+    int elegida = 0;
+
+    for (;;) {
+        int n, i;
+
+        com_automatico(elegida == MENU_RECARGAR);
+        n = leer_nombres_playlists(nombres);
+        com_automatico(0);
+        if (n < 0) {
+            return -1;
+        }
+        if (n == 0) {
+            mostrar_aviso("No tienes playlists. Crea una primero.", PAR_ERROR);
+            return 0;
+        }
+        for (i = 0; i < n; i++) {
+            punteros[i] = nombres[i];
+            if (strcmp(nombres[i], marcada) == 0) {
+                estado.marcada = i;
+            }
+        }
+
+        elegida = menu_opciones_auto("Agregar a playlist", "Elige la playlist",
+                                     punteros, n, &estado);
+        if (elegida == MENU_RECARGAR) {
+            copiar_cadena(marcada, sizeof(marcada), nombres[estado.marcada]);
+            continue;
+        }
+        if (elegida < 0) {
+            return 0;
+        }
+        copiar_cadena(nombre, tam, nombres[elegida]);
+        return 1;
     }
-    copiar_cadena(nombre, tam, nombres[elegida]);
-    return 1;
 }
 
 void mostrar_compras(void)
 {
     Compra lista[MAX_COMPRAS];
     char etiquetas[MAX_COMPRAS][100];
-    const char *punteros[MAX_COMPRAS];
-    int ultima = 0;
+    const char *punteros[MAX_COMPRAS + 1];      /* + "Regresar" */
+    EstadoMenu estado = {0, 0};
+    int anteriores = 0;
+    int sel = 0;
 
     for (;;) {
         char playlist[LON_NOMBRE];
-        int n, i, sel, r;
+        int n, i, r;
 
+        com_automatico(sel == MENU_RECARGAR);
         n = cargar_compras(lista, MAX_COMPRAS);
+        com_automatico(0);
         if (n < 0) {
-            return;
-        }
-        if (n == 0) {
-            mostrar_aviso("Aun no has comprado canciones.", PAR_ERROR);
             return;
         }
         for (i = 0; i < n; i++) {
@@ -119,17 +149,23 @@ void mostrar_compras(void)
                      lista[i].titulo, lista[i].artista, lista[i].fecha);
             punteros[i] = etiquetas[i];
         }
-        if (ultima >= n) {
-            ultima = 0;
+        punteros[n] = "< Regresar";
+        if (sel == MENU_RECARGAR && estado.marcada == anteriores) {
+            estado.marcada = n;                  /* seguia sobre "Regresar" */
         }
+        anteriores = n;
 
-        sel = menu_opciones_desde("Mis compras",
-                                  "ENTER: agregar la cancion a una playlist",
-                                  punteros, n, ultima);
-        if (sel < 0) {
+        /* Aunque este vacia se queda abierta: puede llegar una compra de otra terminal */
+        sel = menu_opciones_auto("Mis compras",
+                                 n > 0 ? "ENTER: agregar la cancion a una playlist"
+                                       : "Aun no has comprado canciones",
+                                 punteros, n + 1, &estado);
+        if (sel == MENU_RECARGAR) {
+            continue;
+        }
+        if (sel < 0 || sel == n) {
             return;
         }
-        ultima = sel;
 
         r = elegir_playlist(playlist, sizeof(playlist));
         if (r < 0) {

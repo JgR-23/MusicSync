@@ -47,35 +47,48 @@ static void accion_cancion(const CancionUI *cancion)
     agregar_al_carrito(cancion->id);
 }
 
-/* Vuelve a pedir la biblioteca; la usa la pantalla para actualizarse sola */
+/* Texto del encabezado de la biblioteca; se reescribe en cada actualizacion */
+static char info_biblioteca[64];
+
+static int actualizar_info_biblioteca(void)
+{
+    double saldo;
+    int r = com_saldo(&saldo);
+
+    if (r == 0) {
+        snprintf(info_biblioteca, sizeof(info_biblioteca), "Saldo: $%.2f", saldo);
+    }
+    return r;
+}
+
+/* Vuelve a pedir el saldo y la biblioteca; la usa la pantalla para actualizarse sola */
 static int recargar_biblioteca(CancionUI *destino, int max)
 {
-    int r;
+    int r, n = -1;
 
-    com_preparar(ACC_VER_BIBLIOTECA);
-    com_msg->arg = BIBLIOTECA_AUTO;
-    r = com_transaccion();
-    if (r < 0) {
-        return -1;
+    com_automatico(1);
+    if (actualizar_info_biblioteca() >= 0) {
+        com_preparar(ACC_VER_BIBLIOTECA);
+        r = com_transaccion();
+        if (r == RESP_OK) {
+            n = leer_canciones(com_msg->datos, destino, max);
+        } else if (r >= 0) {
+            n = -2;
+        }
     }
-    if (r != RESP_OK) {
-        return -2;
-    }
-    return leer_canciones(com_msg->datos, destino, max);
+    com_automatico(0);
+    return n;
 }
 
 static void abrir_biblioteca(void)
 {
     CancionUI catalogo[MAX_CANCIONES];
-    char info[200];
-    double saldo;
     int total, r;
 
-    r = com_saldo(&saldo);
-    if (r < 0) {
+    info_biblioteca[0] = '\0';
+    if (actualizar_info_biblioteca() < 0) {
         return;
     }
-    snprintf(info, sizeof(info), "Saldo: $%.2f", saldo);
 
     com_preparar(ACC_VER_BIBLIOTECA);
     r = com_transaccion();
@@ -92,7 +105,7 @@ static void abrir_biblioteca(void)
         mostrar_aviso("La biblioteca esta vacia.", PAR_ERROR);
         return;
     }
-    pantalla_biblioteca(catalogo, total, accion_cancion, info, recargar_biblioteca);
+    pantalla_biblioteca(catalogo, total, accion_cancion, info_biblioteca, recargar_biblioteca);
 }
 
 /* ------------------------------------------------------------------ */
@@ -176,21 +189,25 @@ static void menu_principal(const char *usuario)
         "Mi perfil",
         "Cerrar sesion"
     };
-    int ultima = 0;
+    EstadoMenu estado = {0, 0};
+    int opcion = 0;
 
     while (!com_perdida()) {
         char subtitulo[300];
         double saldo;
-        int opcion;
+        int r;
 
-        if (com_saldo(&saldo) < 0) {
+        com_automatico(opcion == MENU_RECARGAR);
+        r = com_saldo(&saldo);
+        com_automatico(0);
+        if (r < 0) {
             return;
         }
         snprintf(subtitulo, sizeof(subtitulo), "Usuario: %.20s    Saldo: $%.2f", usuario, saldo);
 
-        opcion = menu_opciones_desde("Menu principal", subtitulo, opciones, 6, ultima);
-        if (opcion >= 0) {
-            ultima = opcion;
+        opcion = menu_opciones_auto("Menu principal", subtitulo, opciones, 6, &estado);
+        if (opcion == MENU_RECARGAR) {
+            continue;
         }
 
         if (com_perdida()) {

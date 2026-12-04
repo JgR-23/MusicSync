@@ -42,9 +42,6 @@
 #define REPORTE_SEMANAL  2
 #define REPORTE_MENSUAL  3
 
-/* Campo "arg" de ACC_VER_BIBLIOTECA cuando es la recarga automatica */
-#define BIBLIOTECA_AUTO  1
-
 /* Codigos de respuesta */
 #define RESP_OK     0
 #define RESP_ERROR  1
@@ -122,6 +119,7 @@ typedef struct {
     int  accion;
     int  codigo;                  /* RESP_OK / RESP_ERROR (respuesta) */
     int  arg;                     /* argumento numerico (id, indice)  */
+    int  automatica;              /* 1 = recarga automatica de pantalla (no va al log) */
     char usuario[LON_USUARIO];
     char correo[LON_CORREO];
     char hash[LON_HASH];          /* contrasena ya cifrada por el cliente */

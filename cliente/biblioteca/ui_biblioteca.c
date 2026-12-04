@@ -145,9 +145,7 @@ void pantalla_biblioteca(const CancionUI *catalogo, int total_catalogo,
         attroff(COLOR_PAIR(PAR_TENUE));
         refresh();
 
-        timeout(500);          /* espera una tecla maximo medio segundo */
-        int ch = getch();
-        timeout(-1);           /* las demas pantallas siguen esperando */
+        int ch = leer_tecla();
 
         if (ch == KEY_UP) {
             if (foco > 0) foco--;

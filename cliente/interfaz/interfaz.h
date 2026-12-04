@@ -17,11 +17,16 @@
 #define PAR_BANNER    11   /* 11..16: degradado del logo */
 #define LINEAS_LOGO   6
 
+#define SEGUNDOS_RECARGA 5     /* cada cuanto se actualizan solas las pantallas */
+
 void inicializar_interfaz(void);
 void finalizar_interfaz(void);
 
 /* Mensaje rapido en la parte inferior (no bloquea) */
 void mostrar_mensaje(const char *mensaje);
+
+/* Como getch(), pero si no hay tecla en medio segundo devuelve ERR */
+int  leer_tecla(void);
 
 /* Utilidades de dibujo */
 int  atributo_seleccion(void);

@@ -153,19 +153,27 @@ void mostrar_perfil(void)
         "Cambiar contrasena",
         "Regresar"
     };
+    EstadoMenu estado = {0, 0};
+    int eleccion = 0;
 
     for (;;) {
         char usuario[LON_USUARIO];
         char correo[LON_CORREO];
         char titulo[LON_USUARIO + 16];
-        int eleccion, r;
+        int r;
 
-        if (leer_perfil(usuario, sizeof(usuario), correo, sizeof(correo)) != 0) {
+        com_automatico(eleccion == MENU_RECARGAR);
+        r = leer_perfil(usuario, sizeof(usuario), correo, sizeof(correo));
+        com_automatico(0);
+        if (r != 0) {
             return;
         }
         snprintf(titulo, sizeof(titulo), "Mi perfil: %s", usuario);
 
-        eleccion = menu_opciones(titulo, correo, opciones, 3);
+        eleccion = menu_opciones_auto(titulo, correo, opciones, 3, &estado);
+        if (eleccion == MENU_RECARGAR) {
+            continue;
+        }
         if (eleccion == 0) {
             r = cambiar_correo(correo);
         } else if (eleccion == 1) {

@@ -72,6 +72,15 @@ static void preparar_datos(void)
 /*  Atencion de peticiones                                            */
 /* ------------------------------------------------------------------ */
 
+/* Peticiones que solo leen datos (las que usan las pantallas para actualizarse) */
+static int es_consulta(int accion)
+{
+    return accion == ACC_VER_BIBLIOTECA || accion == ACC_VER_PLAYLISTS ||
+           accion == ACC_VER_CANCIONES_PL || accion == ACC_VER_CARRITO ||
+           accion == ACC_VER_COMPRAS || accion == ACC_VER_SALDO ||
+           accion == ACC_VER_PERFIL;
+}
+
 static void despachar(Mensaje *m, Sesion *s, pid_t pid)
 {
     char quien[64];
@@ -93,8 +102,8 @@ static void despachar(Mensaje *m, Sesion *s, pid_t pid)
     } else {
         snprintf(quien, sizeof(quien), "sin sesion");
     }
-    /* La recarga automatica de la biblioteca no se anota, para no llenar el log */
-    silenciosa = m->accion == ACC_VER_BIBLIOTECA && m->arg == BIBLIOTECA_AUTO;
+    /* Las recargas automaticas no se anotan, para no llenar el log */
+    silenciosa = m->automatica && es_consulta(m->accion);
     if (!silenciosa) {
         log_evento("[PID %d] Solicita %s (%s)", (int)pid, nombre_accion(m->accion), quien);
     }
