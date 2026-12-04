@@ -42,6 +42,9 @@
 #define REPORTE_SEMANAL  2
 #define REPORTE_MENSUAL  3
 
+/* Campo "arg" de ACC_VER_BIBLIOTECA cuando es la recarga automatica */
+#define BIBLIOTECA_AUTO  1
+
 /* Codigos de respuesta */
 #define RESP_OK     0
 #define RESP_ERROR  1

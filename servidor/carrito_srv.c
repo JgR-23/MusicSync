@@ -106,7 +106,7 @@ void srv_ver_carrito(Mensaje *m, const Sesion *s)
     }
     n = cargar(s->usuario, ids, MAX_CARRITO);
     for (i = 0; i < n; i++) {
-        if (biblioteca_buscar(ids[i], &c)) {
+        if (biblioteca_buscar_disponible(ids[i], &c)) {
             snprintf(fila, sizeof(fila), "%d;%.63s;%.63s;%.2f\n",
                      c.id, c.titulo, c.artista, c.precio);
             datos_agregar(m, fila);
@@ -124,8 +124,8 @@ void srv_agregar_carrito(Mensaje *m, const Sesion *s)
     if (!es_cliente(m, s)) {
         return;
     }
-    if (!biblioteca_buscar(m->arg, &c)) {
-        resp_error(m, "La cancion no existe en la biblioteca");
+    if (!biblioteca_buscar_disponible(m->arg, &c)) {
+        resp_error(m, "La cancion no esta disponible en la biblioteca");
         return;
     }
     if (cancion_comprada(s->usuario, m->arg)) {
@@ -214,7 +214,7 @@ void srv_comprar(Mensaje *m, const Sesion *s)
 
     /* Primero se calcula el total (sin contar lo que ya compro o ya no existe) */
     for (i = 0; i < n; i++) {
-        if (biblioteca_buscar(ids[i], &c) && !cancion_comprada(s->usuario, ids[i])) {
+        if (biblioteca_buscar_disponible(ids[i], &c) && !cancion_comprada(s->usuario, ids[i])) {
             total += c.precio;
             vendidas++;
         }
@@ -241,7 +241,7 @@ void srv_comprar(Mensaje *m, const Sesion *s)
     strftime(fecha, sizeof(fecha), "%Y-%m-%d", &info);
 
     for (i = 0; i < n; i++) {
-        if (biblioteca_buscar(ids[i], &c) && !cancion_comprada(s->usuario, ids[i])) {
+        if (biblioteca_buscar_disponible(ids[i], &c) && !cancion_comprada(s->usuario, ids[i])) {
             fprintf(ventas, "%s;%s;%d;%s;%.2f\n", fecha, s->usuario, c.id, c.titulo, c.precio);
             fflush(ventas);   /* para que cancion_comprada vea la venta de inmediato */
         }

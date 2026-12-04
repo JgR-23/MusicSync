@@ -4,15 +4,16 @@
 #include "biblioteca.h"
 #include "respuesta.h"
 
-/* Formato: id;titulo;artista;album;genero;duracion;precio */
+/* Formato: id;titulo;artista;album;genero;duracion;precio[;AAAA-MM-DD]
+ * El ultimo campo es opcional: es el dia en que se lanza la cancion */
 #define ARCH_CANCIONES "datos/canciones.txt"
 
 static int leer_linea(const char *linea, CancionSrv *c)
 {
     memset(c, 0, sizeof(*c));
-    return sscanf(linea, "%d;%63[^;];%63[^;];%63[^;];%63[^;];%9[^;];%lf",
+    return sscanf(linea, "%d;%63[^;];%63[^;];%63[^;];%63[^;];%9[^;];%lf;%10[0-9-]",
                   &c->id, c->titulo, c->artista, c->album, c->genero,
-                  c->duracion, &c->precio) == 7;
+                  c->duracion, &c->precio, c->fecha) >= 7;
 }
 
 int biblioteca_buscar(int id, CancionSrv *salida)
@@ -34,6 +35,11 @@ int biblioteca_buscar(int id, CancionSrv *salida)
     }
     fclose(archivo);
     return encontrada;
+}
+
+int biblioteca_buscar_disponible(int id, CancionSrv *salida)
+{
+    return biblioteca_buscar(id, salida) && !fecha_es_futura(salida->fecha);
 }
 
 void srv_biblioteca(Mensaje *m, const Sesion *s)
@@ -59,9 +65,14 @@ void srv_biblioteca(Mensaje *m, const Sesion *s)
         if (!leer_linea(linea, &c)) {
             continue;
         }
-        snprintf(fila, sizeof(fila), "%d;%.63s;%.63s;%.63s;%.63s;%.9s;%.2f\n",
+        /* El administrador ve todas; el cliente solo las ya lanzadas */
+        if (!s->es_admin && fecha_es_futura(c.fecha)) {
+            continue;
+        }
+        /* La fecha de lanzamiento solo se le envia al administrador */
+        snprintf(fila, sizeof(fila), "%d;%.63s;%.63s;%.63s;%.63s;%.9s;%.2f;%.10s\n",
                  c.id, c.titulo, c.artista, c.album, c.genero,
-                 c.duracion, c.precio);
+                 c.duracion, c.precio, s->es_admin ? c.fecha : "");
         if (datos_agregar(m, fila) != 0) {
             break;
         }
@@ -100,10 +111,11 @@ int biblioteca_guardar(const CancionSrv *lista, int n)
         return -1;
     }
     for (i = 0; i < n; i++) {
-        fprintf(archivo, "%d;%s;%s;%s;%s;%s;%.2f\n",
+        fprintf(archivo, "%d;%s;%s;%s;%s;%s;%.2f%s%s\n",
                 lista[i].id, lista[i].titulo, lista[i].artista,
                 lista[i].album, lista[i].genero, lista[i].duracion,
-                lista[i].precio);
+                lista[i].precio,
+                lista[i].fecha[0] != '\0' ? ";" : "", lista[i].fecha);
     }
     fclose(archivo);
     return 0;

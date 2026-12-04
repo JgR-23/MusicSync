@@ -5,6 +5,7 @@
 #include "admin_modulos.h"
 #include "cifrado.h"
 #include "comunicacion.h"
+#include "fecha.h"
 #include "interfaz.h"
 #include "ipc_util.h"
 #include "menus.h"
@@ -291,6 +292,7 @@ typedef struct {
     char   genero[64];
     char   duracion[10];
     double precio;
+    char   fecha[LON_FECHA];   /* dia de lanzamiento; vacia = ya publicada */
 } CancionAdm;
 
 /* Devuelve cuantas canciones hay, o -1 si se perdio la conexion */
@@ -317,9 +319,9 @@ static int cargar_canciones(CancionAdm *lista, int max)
         CancionAdm *c = &lista[n];
 
         memset(c, 0, sizeof(*c));
-        if (sscanf(linea, "%d;%63[^;];%63[^;];%63[^;];%63[^;];%9[^;];%lf",
+        if (sscanf(linea, "%d;%63[^;];%63[^;];%63[^;];%63[^;];%9[^;];%lf;%10[0-9-]",
                    &c->id, c->titulo, c->artista, c->album, c->genero,
-                   c->duracion, &c->precio) == 7) {
+                   c->duracion, &c->precio, c->fecha) >= 7) {
             n++;
         }
     }
@@ -357,16 +359,33 @@ static void ver_canciones(void)
     static char texto[LON_DATOS];
     CancionAdm lista[MAX_LISTA];
     char fila[300];
-    int n, i;
+    int n, i, programadas = 0;
 
     n = cargar_canciones(lista, MAX_LISTA);
     if (n < 0) {
         return;
     }
-    snprintf(texto, sizeof(texto), "Canciones en la biblioteca: %d\n\n"
-             "%-4s %-26s %-16s %-18s %-6s %s\n%s\n", n,
+    snprintf(texto, sizeof(texto), "Canciones en la biblioteca: %d\n\n", n);
+
+    /* Primero las que aun no se lanzan */
+    for (i = 0; i < n; i++) {
+        if (!fecha_es_futura(lista[i].fecha)) {
+            continue;
+        }
+        snprintf(fila, sizeof(fila), "%s  %s  ID %-4d %.40s\n",
+                 programadas++ == 0 ? "PROGRAMADAS (los usuarios aun no las ven):\n" : "",
+                 lista[i].fecha, lista[i].id, lista[i].titulo);
+        if (strlen(texto) + strlen(fila) + 1 < sizeof(texto)) {
+            strcat(texto, fila);
+        }
+    }
+    snprintf(fila, sizeof(fila), "%s%-4s %-26s %-16s %-18s %-6s %s\n%s\n",
+             programadas > 0 ? "\n" : "",
              "ID", "Titulo", "Artista", "Album", "Dur.", "Precio",
              "------------------------------------------------------------------------------");
+    if (strlen(texto) + strlen(fila) + 1 < sizeof(texto)) {
+        strcat(texto, fila);
+    }
     for (i = 0; i < n; i++) {
         snprintf(fila, sizeof(fila), "%-4d %-26.26s %-16.16s %-18.18s %-6s $%.2f\n",
                  lista[i].id, lista[i].titulo, lista[i].artista, lista[i].album,
@@ -378,7 +397,8 @@ static void ver_canciones(void)
     mostrar_texto("BIBLIOTECA DE CANCIONES", texto);
 }
 
-/* Campos: 0 titulo, 1 artista, 2 album, 3 genero, 4 duracion (m:ss), 5 precio */
+/* Campos: 0 titulo, 1 artista, 2 album, 3 genero, 4 duracion (m:ss), 5 precio,
+ *         6 fecha de lanzamiento (opcional) */
 static int validar_cancion(const Campo *c, char *error, size_t tam)
 {
     int minutos, segundos, i;
@@ -410,17 +430,21 @@ static int validar_cancion(const Campo *c, char *error, size_t tam)
         snprintf(error, tam, "Precio invalido (numero mayor a 0)");
         return 0;
     }
+    if (c[6].valor[0] != '\0' && !fecha_valida(c[6].valor)) {
+        snprintf(error, tam, "Fecha invalida (AAAA-MM-DD, ej. 2026-12-24)");
+        return 0;
+    }
     return 1;
 }
 
-/* Arma "titulo;artista;album;genero;duracion;precio" (album/genero vacios = "-") */
+/* Arma "titulo;artista;album;genero;duracion;precio;fecha" (album/genero vacios = "-") */
 static void armar_entrada(const CancionAdm *c)
 {
-    snprintf(com_msg->entrada, sizeof(com_msg->entrada), "%s;%s;%s;%s;%s;%.2f",
+    snprintf(com_msg->entrada, sizeof(com_msg->entrada), "%s;%s;%s;%s;%s;%.2f;%s",
              c->titulo, c->artista,
              c->album[0] != '\0' ? c->album : "-",
              c->genero[0] != '\0' ? c->genero : "-",
-             c->duracion, c->precio);
+             c->duracion, c->precio, c->fecha);
 }
 
 /* Formulario de cancion. "inicial" puede traer los datos a editar.
@@ -437,18 +461,19 @@ static void formulario_cancion(const char *titulo, const CancionAdm *inicial, in
     }
 
     for (;;) {
-        Campo campos[6] = {
+        Campo campos[7] = {
             {"Titulo:",          c.titulo,   63, 0},
             {"Artista:",         c.artista,  63, 0},
             {"Album:",           c.album,    63, 0},
             {"Genero:",          c.genero,   63, 0},
             {"Duracion (m:ss):", c.duracion,  9, 0},
-            {"Precio:",          precio,     10, 0}
+            {"Precio:",          precio,     10, 0},
+            {"Fecha (AAAA-MM-DD):", c.fecha, LON_FECHA - 1, 0}
         };
         int r;
 
-        if (!ejecutar_formulario(titulo, "Titulo, artista, duracion y precio son obligatorios",
-                                 campos, 6, "Guardar", validar_cancion, 0)) {
+        if (!ejecutar_formulario(titulo, "Fecha vacia = publicar ya. Album y genero opcionales",
+                                 campos, 7, "Guardar", validar_cancion, 0)) {
             return;
         }
         c.precio = strtod(precio, NULL);

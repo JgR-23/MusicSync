@@ -5,13 +5,31 @@
 #include <ncurses.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
+
+/* Rehace la lista visible a partir del catalogo completo y del filtro activo */
+static int armar_lista(const CancionUI *completo, int total_completo, int filtrado,
+                       CriterioBusqueda crit, const char *query, CancionUI *lista) {
+    if (filtrado) {
+        return filtrar_canciones(completo, total_completo, crit, query, lista);
+    }
+    memcpy(lista, completo, (size_t)total_completo * sizeof(CancionUI));
+    return total_completo;
+}
 
 void pantalla_biblioteca(const CancionUI *catalogo, int total_catalogo,
-                         AccionCancion al_elegir, const char *info) {
-    CancionUI lista[MAX_CANCIONES];
+                         AccionCancion al_elegir, const char *info,
+                         RecargarCatalogo recargar) {
+    CancionUI completo[MAX_CANCIONES];   /* catalogo mas reciente */
+    CancionUI lista[MAX_CANCIONES];      /* lo que se muestra     */
     int total_completo = total_catalogo > MAX_CANCIONES ? MAX_CANCIONES : total_catalogo;
     int total = total_completo;
+    memcpy(completo, catalogo, (size_t)total * sizeof(CancionUI));
     memcpy(lista, catalogo, (size_t)total * sizeof(CancionUI));
+
+    CriterioBusqueda crit = CRITERIO_NOMBRE;   /* busqueda activa */
+    char query[MAX_TEXTO] = {0};
+    time_t ultima_recarga = time(NULL);
 
     char filtro[MAX_TEXTO * 2] = "Todas";
     int filtrado = 0;   /* 1 si la lista esta filtrada por una busqueda */
@@ -22,6 +40,31 @@ void pantalla_biblioteca(const CancionUI *catalogo, int total_catalogo,
     int scroll = 0;
 
     while (1) {
+        /* Actualizacion automatica cada SEGUNDOS_RECARGA */
+        if (recargar != NULL && time(NULL) - ultima_recarga >= SEGUNDOS_RECARGA) {
+            int primera = filtrado ? 2 : 1;
+            int id_marcada = -1;
+            if (foco >= primera && foco - primera < total) {
+                id_marcada = lista[foco - primera].id;
+            }
+
+            int n = recargar(completo, MAX_CANCIONES);
+            if (n == -1) return;            /* se perdio la conexion */
+            if (n >= 0) {
+                total_completo = n;
+                total = armar_lista(completo, total_completo, filtrado, crit, query, lista);
+
+                /* La seleccion sigue a la misma cancion aunque cambie de renglon */
+                for (int i = 0; i < total; i++) {
+                    if (lista[i].id == id_marcada) {
+                        foco = primera + i;
+                        break;
+                    }
+                }
+            }
+            ultima_recarga = time(NULL);
+        }
+
         int alto, ancho;
         getmaxyx(stdscr, alto, ancho);
         erase();
@@ -73,6 +116,7 @@ void pantalla_biblioteca(const CancionUI *catalogo, int total_catalogo,
         if (foco >= max_foco) foco = max_foco - 1;
 
         int idx_sel = foco >= base ? foco - base : 0;
+        if (scroll > total - visibles) scroll = total > visibles ? total - visibles : 0;
         if (idx_sel < scroll) scroll = idx_sel;
         else if (idx_sel >= scroll + visibles) scroll = idx_sel - visibles + 1;
 
@@ -101,31 +145,39 @@ void pantalla_biblioteca(const CancionUI *catalogo, int total_catalogo,
         attroff(COLOR_PAIR(PAR_TENUE));
         refresh();
 
+        timeout(500);          /* espera una tecla maximo medio segundo */
         int ch = getch();
+        timeout(-1);           /* las demas pantallas siguen esperando */
+
         if (ch == KEY_UP) {
             if (foco > 0) foco--;
         } else if (ch == KEY_DOWN) {
             if (foco + 1 < max_foco) foco++;
         } else if (ch == '\n' || ch == KEY_ENTER) {
             if (foco == 0) {
-                char nueva_etiqueta[MAX_TEXTO * 2];
-                if (pantalla_buscar_por(catalogo, total_catalogo, lista, &total,
-                                        nueva_etiqueta, sizeof(nueva_etiqueta))) {
-                    snprintf(filtro, sizeof(filtro), "%s", nueva_etiqueta);
+                CriterioBusqueda nuevo_crit;
+                char nueva_query[MAX_TEXTO];
+                if (pantalla_buscar_por(completo, &total_completo, recargar,
+                                        &nuevo_crit, nueva_query, sizeof(nueva_query))) {
+                    crit = nuevo_crit;
+                    snprintf(query, sizeof(query), "%s", nueva_query);
+                    snprintf(filtro, sizeof(filtro), "%s: %s", nombre_criterio(crit), query);
                     filtrado = 1;
+                    total = armar_lista(completo, total_completo, filtrado, crit, query, lista);
                     foco = 2;          /* primera cancion del resultado */
                     scroll = 0;
                 }
+                ultima_recarga = 0;    /* actualizar al volver */
             } else if (filtrado && foco == 1) {
                 /* Volver a la lista original, sin filtro */
-                total = total_completo;
-                memcpy(lista, catalogo, (size_t)total * sizeof(CancionUI));
                 snprintf(filtro, sizeof(filtro), "Todas");
                 filtrado = 0;
+                total = armar_lista(completo, total_completo, filtrado, crit, query, lista);
                 foco = 0;
                 scroll = 0;
             } else if (al_elegir != NULL) {
                 al_elegir(&lista[foco - base]);
+                ultima_recarga = 0;    /* actualizar al volver */
             }
         } else if (ch == TECLA_ESC) {
             return;

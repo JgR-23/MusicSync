@@ -86,9 +86,28 @@ static bool pedir_termino(CriterioBusqueda crit, char *query_out, size_t query_s
     }
 }
 
-bool pantalla_buscar_por(const CancionUI *catalogo, int total_catalogo,
-                       CancionUI *salida, int *total_salida,
-                       char *etiqueta, size_t etiqueta_len) {
+int filtrar_canciones(const CancionUI *catalogo, int total_catalogo,
+                      CriterioBusqueda crit, const char *query, CancionUI *salida) {
+    int n = 0;
+
+    for (int i = 0; i < total_catalogo && n < MAX_CANCIONES; i++) {
+        const char *campo = catalogo[i].titulo;
+        if (crit == CRITERIO_ARTISTA) campo = catalogo[i].artista;
+        else if (crit == CRITERIO_ALBUM) campo = catalogo[i].album;
+        else if (crit == CRITERIO_GENERO) campo = catalogo[i].genero;
+
+        if (contiene_texto(campo, query)) {
+            if (salida != NULL) salida[n] = catalogo[i];
+            n++;
+        }
+    }
+    return n;
+}
+
+bool pantalla_buscar_por(CancionUI *catalogo, int *total_catalogo,
+                         RecargarCatalogo recargar,
+                         CriterioBusqueda *crit_out,
+                         char *query_out, size_t query_size) {
     const char *opciones[] = {
         "Nombre",
         "Artista",
@@ -144,25 +163,20 @@ bool pantalla_buscar_por(const CancionUI *catalogo, int total_catalogo,
                 continue;
             }
 
-            int n = 0;
-            for (int i = 0; i < total_catalogo && n < MAX_CANCIONES; i++) {
-                const char *campo = catalogo[i].titulo;
-                if (crit == CRITERIO_ARTISTA) campo = catalogo[i].artista;
-                else if (crit == CRITERIO_ALBUM) campo = catalogo[i].album;
-                else if (crit == CRITERIO_GENERO) campo = catalogo[i].genero;
-
-                if (contiene_texto(campo, query)) {
-                    salida[n++] = catalogo[i];
-                }
+            /* Busca sobre el catalogo mas reciente */
+            if (recargar != NULL) {
+                int n = recargar(catalogo, MAX_CANCIONES);
+                if (n == -1) return false;
+                if (n >= 0) *total_catalogo = n;
             }
 
-            if (n == 0) {
+            if (filtrar_canciones(catalogo, *total_catalogo, crit, query, NULL) == 0) {
                 mostrar_mensaje_ui("Sin resultados para esa busqueda.");
                 continue;
             }
 
-            *total_salida = n;
-            snprintf(etiqueta, etiqueta_len, "%s: %s", nombre_criterio(crit), query);
+            *crit_out = crit;
+            snprintf(query_out, query_size, "%s", query);
             return true;
         }
     }

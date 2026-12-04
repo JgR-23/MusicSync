@@ -75,6 +75,7 @@ static void preparar_datos(void)
 static void despachar(Mensaje *m, Sesion *s, pid_t pid)
 {
     char quien[64];
+    int silenciosa;
 
     /* La memoria es compartida: nunca confiamos en que vengan con '\0' */
     m->usuario[LON_USUARIO - 1] = '\0';
@@ -92,7 +93,11 @@ static void despachar(Mensaje *m, Sesion *s, pid_t pid)
     } else {
         snprintf(quien, sizeof(quien), "sin sesion");
     }
-    log_evento("[PID %d] Solicita %s (%s)", (int)pid, nombre_accion(m->accion), quien);
+    /* La recarga automatica de la biblioteca no se anota, para no llenar el log */
+    silenciosa = m->accion == ACC_VER_BIBLIOTECA && m->arg == BIBLIOTECA_AUTO;
+    if (!silenciosa) {
+        log_evento("[PID %d] Solicita %s (%s)", (int)pid, nombre_accion(m->accion), quien);
+    }
 
     m->codigo = RESP_ERROR;
     m->mensaje[0] = '\0';
@@ -139,8 +144,10 @@ static void despachar(Mensaje *m, Sesion *s, pid_t pid)
     }
     pthread_mutex_unlock(&mutex_archivos);
 
-    log_evento("[PID %d] Resultado %s: %s", (int)pid,
-               m->codigo == RESP_OK ? "OK" : "ERROR", m->mensaje);
+    if (!silenciosa || m->codigo != RESP_OK) {
+        log_evento("[PID %d] Resultado %s: %s", (int)pid,
+                   m->codigo == RESP_OK ? "OK" : "ERROR", m->mensaje);
+    }
 }
 
 /* Hilo dedicado a un cliente: habla con el por su memoria privada */

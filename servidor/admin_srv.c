@@ -3,6 +3,7 @@
 
 #include "admin_srv.h"
 #include "biblioteca.h"
+#include "ipc_util.h"
 #include "respuesta.h"
 
 static int requiere_admin(Mensaje *m, const Sesion *s)
@@ -14,18 +15,25 @@ static int requiere_admin(Mensaje *m, const Sesion *s)
     return 1;
 }
 
-/* Valida y separa "titulo;artista;album;genero;duracion;precio" */
+/* Valida y separa "titulo;artista;album;genero;duracion;precio;[fecha]" */
 static int leer_cancion(const char *entrada, CancionSrv *c)
 {
     double precio;
     int minutos, segundos;
     char extra;
+    char fecha[16] = "";
 
     memset(c, 0, sizeof(*c));
-    if (sscanf(entrada, "%63[^;];%63[^;];%63[^;];%63[^;];%9[^;];%lf",
+    if (sscanf(entrada, "%63[^;];%63[^;];%63[^;];%63[^;];%9[^;];%lf;%15s",
                c->titulo, c->artista, c->album, c->genero,
-               c->duracion, &precio) != 6) {
+               c->duracion, &precio, fecha) < 6) {
         return 0;
+    }
+    if (fecha[0] != '\0') {
+        if (!fecha_valida(fecha)) {
+            return 0;
+        }
+        copiar_cadena(c->fecha, sizeof(c->fecha), fecha);
     }
     if (sscanf(c->duracion, "%d:%d%c", &minutos, &segundos, &extra) != 2 ||
         minutos < 0 || minutos > 99 || segundos < 0 || segundos > 59) {
@@ -36,6 +44,19 @@ static int leer_cancion(const char *entrada, CancionSrv *c)
     }
     c->precio = precio;
     return 1;
+}
+
+/* Responde OK; si la cancion quedo programada, le avisa al administrador */
+static void responder_guardada(Mensaje *m, const CancionSrv *c, const char *texto)
+{
+    char aviso[LON_MENSAJE];
+
+    if (fecha_es_futura(c->fecha)) {
+        snprintf(aviso, sizeof(aviso), "Cancion guardada. Se lanza el %s", c->fecha);
+        resp_ok(m, aviso);
+    } else {
+        resp_ok(m, texto);
+    }
 }
 
 void srv_adm_agregar_cancion(Mensaje *m, const Sesion *s)
@@ -68,7 +89,7 @@ void srv_adm_agregar_cancion(Mensaje *m, const Sesion *s)
         resp_error(m, "No se pudo guardar la biblioteca");
         return;
     }
-    resp_ok(m, "Cancion agregada correctamente");
+    responder_guardada(m, &nueva, "Cancion agregada correctamente");
 }
 
 void srv_adm_modificar_cancion(Mensaje *m, const Sesion *s)
@@ -102,7 +123,7 @@ void srv_adm_modificar_cancion(Mensaje *m, const Sesion *s)
         resp_error(m, "No se pudo guardar la biblioteca");
         return;
     }
-    resp_ok(m, "Cancion modificada correctamente");
+    responder_guardada(m, &nueva, "Cancion modificada correctamente");
 }
 
 void srv_adm_eliminar_cancion(Mensaje *m, const Sesion *s)

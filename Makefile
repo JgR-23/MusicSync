@@ -5,7 +5,7 @@
 CC     = gcc
 CFLAGS = -O2 -Wall -Wextra -Wpedantic -std=c11 -D_GNU_SOURCE -Icommon
 
-COMUN = common/ipc_util.c common/cifrado.c
+COMUN = common/ipc_util.c common/cifrado.c common/fecha.c
 
 SRV_SRC = servidor/Servidor.c servidor/usuarios.c servidor/biblioteca.c \
           servidor/playlists_srv.c servidor/carrito_srv.c \

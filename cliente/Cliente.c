@@ -47,6 +47,23 @@ static void accion_cancion(const CancionUI *cancion)
     agregar_al_carrito(cancion->id);
 }
 
+/* Vuelve a pedir la biblioteca; la usa la pantalla para actualizarse sola */
+static int recargar_biblioteca(CancionUI *destino, int max)
+{
+    int r;
+
+    com_preparar(ACC_VER_BIBLIOTECA);
+    com_msg->arg = BIBLIOTECA_AUTO;
+    r = com_transaccion();
+    if (r < 0) {
+        return -1;
+    }
+    if (r != RESP_OK) {
+        return -2;
+    }
+    return leer_canciones(com_msg->datos, destino, max);
+}
+
 static void abrir_biblioteca(void)
 {
     CancionUI catalogo[MAX_CANCIONES];
@@ -75,7 +92,7 @@ static void abrir_biblioteca(void)
         mostrar_aviso("La biblioteca esta vacia.", PAR_ERROR);
         return;
     }
-    pantalla_biblioteca(catalogo, total, accion_cancion, info);
+    pantalla_biblioteca(catalogo, total, accion_cancion, info, recargar_biblioteca);
 }
 
 /* ------------------------------------------------------------------ */
